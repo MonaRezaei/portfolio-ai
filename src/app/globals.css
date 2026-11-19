@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * lilac / lilac-deep / paper / ink / ink-soft are surface + text tokens and
+ * flip in dark mode. night (deep indigo) and white never change: use them for
+ * text on the fixed accent colors (violet, teal, saffron, pom).
+ */
+@theme {
+  --color-lilac: #f2eeff;
+  --color-lilac-deep: #e4dcff;
+  --color-ink: #1e1347;
+  --color-ink-soft: #4e4675;
+  --color-night: #1e1347;
+  --color-violet: #6a3df0;
+  --color-violet-dark: #4f25d0;
+  --color-teal: #14b8a2;
+  --color-saffron: #ffb21e;
+  --color-pom: #f2456a;
+  --color-paper: #ffffff;
+
+  --font-display: var(--font-lalezar), "Vazirmatn", system-ui, sans-serif;
+  --font-sans: var(--font-vazir), system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-lilac: #130c30;
+  --color-lilac-deep: #2b2163;
+  --color-paper: #1d1545;
+  --color-ink: #efeaff;
+  --color-ink-soft: #b3abd9;
+}
+
+/* crossfade when the theme is switched (see theme-toggle.tsx) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.35s;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-lilac);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  line-height: 1.75;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-pom);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: var(--color-saffron);
+  color: var(--color-night);
+}
+
+/* typing indicator in the hero chat */
+@keyframes typing-dot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  30% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+
+.typing-dot {
+  animation: typing-dot 1.2s infinite;
+}
+.typing-dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.typing-dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
