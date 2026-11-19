@@ -24,7 +24,7 @@ export function Work() {
           href={site.github}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-2 rounded-full border-2 border-ink px-5 py-2.5 font-semibold hover:bg-ink hover:text-paper"
+          className="lift flex items-center gap-2 rounded-full border-2 border-ink px-5 py-2.5 font-semibold hover:bg-ink hover:text-paper"
         >
           <GitHubIcon className="size-5" />
           {t("all")}

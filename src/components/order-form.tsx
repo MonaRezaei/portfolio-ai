@@ -51,7 +51,7 @@ export function OrderForm() {
         <button
           type="button"
           onClick={() => setDismissedId(state.id)}
-          className="rounded-full border-2 border-night px-5 py-2.5 font-semibold hover:bg-night hover:text-white"
+          className="lift rounded-full border-2 border-night px-5 py-2.5 font-semibold hover:bg-night hover:text-white"
         >
           {t("sendAnother")}
         </button>
@@ -130,7 +130,7 @@ export function OrderForm() {
           {services.map((s) => (
             <label
               key={s}
-              className="cursor-pointer rounded-full border-2 border-white/30 px-5 py-2.5 has-[:checked]:border-saffron has-[:checked]:bg-saffron has-[:checked]:text-night has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-pom"
+              className="lift cursor-pointer rounded-full border-2 border-white/30 px-5 py-2.5 has-[:checked]:border-saffron has-[:checked]:bg-saffron has-[:checked]:text-night has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-pom"
             >
               <input
                 type="radio"
@@ -188,7 +188,7 @@ export function OrderForm() {
       <button
         type="submit"
         disabled={pending}
-        className="self-start rounded-full bg-saffron px-8 py-3.5 text-lg font-semibold text-night hover:bg-[#ffc24d] disabled:cursor-wait disabled:opacity-70"
+        className="lift self-start rounded-full bg-saffron px-8 py-3.5 text-lg font-semibold text-night hover:bg-[#ffc24d] disabled:cursor-wait disabled:opacity-70"
       >
         {pending ? `${t("sending")}…` : t("submit")}
       </button>

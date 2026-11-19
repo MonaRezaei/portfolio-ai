@@ -24,6 +24,25 @@
   --font-sans: var(--font-vazir), system-ui, sans-serif;
 }
 
+/*
+ * Hover lift for every button on the site: rises 4px over 200ms
+ * (same as hover:-translate-y-1 transition-transform duration-200).
+ * Color changes on hover animate along with it. Mouse/trackpad only, so a
+ * tap on a phone doesn't leave the button stuck up; no movement with
+ * reduced motion.
+ */
+@utility lift {
+  transition-property: translate, background-color, color, border-color, box-shadow, opacity;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 200ms;
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    &:hover:not(:disabled) {
+      translate: 0 -0.25rem;
+    }
+  }
+}
+
 :root {
   color-scheme: light;
 }
@@ -35,12 +54,6 @@
   --color-paper: #1d1545;
   --color-ink: #efeaff;
   --color-ink-soft: #b3abd9;
-}
-
-/* crossfade when the theme is switched (see theme-toggle.tsx) */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 0.35s;
 }
 
 html {

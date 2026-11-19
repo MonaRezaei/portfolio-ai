@@ -27,7 +27,7 @@ export function Order() {
                   href={href}
                   target={href.startsWith("http") ? "_blank" : undefined}
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 rounded-full border-2 border-white/30 px-4 py-2 hover:border-white"
+                  className="lift flex items-center gap-2 rounded-full border-2 border-white/30 px-4 py-2 hover:border-white"
                 >
                   <Icon className="size-5" />
                   {label}

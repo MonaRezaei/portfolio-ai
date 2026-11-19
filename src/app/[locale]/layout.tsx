@@ -5,6 +5,7 @@ import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { site } from "@/lib/site";
+import { ThemeProvider } from "@/components/theme-provider";
 import "../globals.css";
 
 const lalezar = Lalezar({
@@ -35,9 +36,6 @@ export const viewport: Viewport = {
     { media: "(prefers-color-scheme: dark)", color: "#130c30" },
   ],
 };
-
-// Runs before first paint: stored choice, otherwise the system setting. Avoids a light flash in dark mode.
-const themeScript = `(function(){var d=document.documentElement,t;try{t=localStorage.getItem("theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t})()`;
 
 export async function generateMetadata({ params }: Omit<Props, "children">): Promise<Metadata> {
   const { locale } = await params;
@@ -74,11 +72,10 @@ export default async function LocaleLayout({ children, params }: Props) {
       className={`${lalezar.variable} ${vazir.variable}`}
       suppressHydrationWarning
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
       <body className="antialiased">
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <ThemeProvider>
+          <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

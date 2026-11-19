@@ -13,7 +13,12 @@
     "switchTo": "فارسی",
     "switchLabel": "تغییر به فارسی",
     "menu": "Menu",
-    "darkMode": "Dark mode",
+    "theme": {
+      "group": "Theme",
+      "system": "Match system",
+      "light": "Light mode",
+      "dark": "Dark mode"
+    },
     "close": "Close menu",
     "home": "Mona Rezaei, home"
   },

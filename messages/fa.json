@@ -13,7 +13,12 @@
     "switchTo": "English",
     "switchLabel": "Switch to English",
     "menu": "منو",
-    "darkMode": "حالت شب",
+    "theme": {
+      "group": "حالت نمایش",
+      "system": "هماهنگ با سیستم",
+      "light": "حالت روز",
+      "dark": "حالت شب"
+    },
     "close": "بستن منو",
     "home": "مونا رضایی، صفحه‌ی اصلی"
   },

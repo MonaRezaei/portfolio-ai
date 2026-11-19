@@ -53,7 +53,7 @@ export function Services() {
             </ul>
             <ServiceLink
               service={id}
-              className={`mt-8 self-start rounded-full px-6 py-3 font-semibold ${button}`}
+              className={`lift mt-8 self-start rounded-full px-6 py-3 font-semibold ${button}`}
             >
               {t("cta")}
             </ServiceLink>

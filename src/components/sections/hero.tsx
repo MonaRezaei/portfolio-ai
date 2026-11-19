@@ -15,7 +15,7 @@ export function Hero() {
         <div className="mt-9 flex flex-wrap gap-3">
           <a
             href="#order"
-            className="rounded-full bg-pom px-7 py-3.5 text-lg font-semibold text-white shadow-lg shadow-pom/25 hover:bg-[#d93358]"
+            className="lift rounded-full bg-pom px-7 py-3.5 text-lg font-semibold text-white shadow-lg shadow-pom/25 hover:bg-[#d93358]"
           >
             {t("ctaOrder")}
           </a>
@@ -23,7 +23,7 @@ export function Hero() {
             href={consultHref}
             target={site.telegram ? "_blank" : undefined}
             rel="noopener noreferrer"
-            className="flex items-center gap-2 rounded-full border-2 border-ink px-6 py-3 text-lg font-semibold hover:bg-ink hover:text-paper"
+            className="lift flex items-center gap-2 rounded-full border-2 border-ink px-6 py-3 text-lg font-semibold hover:bg-ink hover:text-paper"
           >
             <TelegramIcon className="size-5" />
             {t("ctaConsult")}

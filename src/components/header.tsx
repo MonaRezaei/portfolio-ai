@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { CloseIcon, MenuIcon } from "./icons";
-import { ThemeToggle } from "./theme-toggle";
+import { ThemeSwitcher } from "./ui/theme-switcher-1";
 
 const sections = ["services", "work", "process", "about", "faq"] as const;
 
@@ -34,13 +34,20 @@ export function Header() {
         </nav>
 
         <div className="ms-auto flex items-center gap-1 md:ms-0">
-          <ThemeToggle />
+          <ThemeSwitcher
+            labels={{
+              group: t("theme.group"),
+              system: t("theme.system"),
+              light: t("theme.light"),
+              dark: t("theme.dark"),
+            }}
+          />
           <Link
             href="/"
             locale={other}
             lang={other}
             aria-label={t("switchLabel")}
-            className="rounded-full px-3 py-1.5 text-sm font-medium hover:bg-lilac-deep"
+            className="lift rounded-full px-3 py-1.5 text-sm font-medium hover:bg-lilac-deep"
           >
             {t("switchTo")}
           </Link>
@@ -48,14 +55,14 @@ export function Header() {
 
         <a
           href="#order"
-          className="hidden rounded-full bg-ink px-5 py-2 text-sm font-medium text-paper hover:bg-violet hover:text-white sm:inline-block"
+          className="lift hidden rounded-full bg-ink px-5 py-2 text-sm font-medium text-paper hover:bg-violet hover:text-white sm:inline-block"
         >
           {t("order")}
         </a>
 
         <button
           type="button"
-          className="-me-2 rounded-full p-2 md:hidden"
+          className="lift -me-2 rounded-full p-2 md:hidden"
           aria-expanded={open}
           aria-controls="mobile-nav"
           aria-label={open ? t("close") : t("menu")}

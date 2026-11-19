@@ -36,7 +36,7 @@ export function FloatingContact() {
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`flex items-center gap-2 rounded-full ${bg} px-4 py-2.5 font-medium text-white shadow-lg shadow-night/20`}
+                  className={`lift flex items-center gap-2 rounded-full ${bg} px-4 py-2.5 font-medium text-white shadow-lg shadow-night/20`}
                 >
                   <Icon className="size-5" />
                   {label}
@@ -52,7 +52,7 @@ export function FloatingContact() {
         aria-expanded={open}
         aria-controls="floating-links"
         aria-label={t("floating")}
-        className="grid size-14 place-items-center rounded-full bg-pom text-white shadow-lg shadow-pom/30"
+        className="lift grid size-14 place-items-center rounded-full bg-pom text-white shadow-lg shadow-pom/30"
       >
         {open ? <CloseIcon /> : <ChatIcon />}
       </button>

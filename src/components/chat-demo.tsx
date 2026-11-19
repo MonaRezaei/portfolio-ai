@@ -154,7 +154,7 @@ export function ChatDemo() {
             type="button"
             aria-pressed={i === conv}
             onClick={() => playConversation(i)}
-            className="shrink-0 rounded-full bg-lilac px-3.5 py-1.5 text-sm hover:bg-lilac-deep aria-pressed:bg-violet aria-pressed:text-white"
+            className="lift shrink-0 rounded-full bg-lilac px-3.5 py-1.5 text-sm hover:bg-lilac-deep aria-pressed:bg-violet aria-pressed:text-white"
           >
             {c.topic}
           </button>
