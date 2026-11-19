@@ -1,42 +1,77 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 
 type Message = { from: "client" | "me"; text: string };
+type Conversation = { topic: string; messages: Message[] };
 
-// One orchestrated moment: the conversation plays out once when the page loads.
+// Timing in ms
+const START_DELAY = 600;
+const TYPING_TIME = 1300; // typing indicator before each of Mona's replies
+const READ_TIME = 1100; // pause after each message
+const RESTART_AFTER = 4500; // pause after the last message before replaying
+
+/**
+ * A chat that plays out message by message while it is on screen, like a real
+ * conversation: new messages arrive at the bottom and push older ones up,
+ * Mona "types" before each reply, and after a pause the next sample
+ * conversation starts. The chips under the chat jump to a conversation.
+ */
 export function ChatDemo() {
   const t = useTranslations("chat");
   const locale = useLocale();
-  const messages = t.raw("messages") as Message[];
+  const conversations = t.raw("conversations") as Conversation[];
   const reduce = useReducedMotion();
+
+  const boxRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(boxRef, { amount: 0.4 });
+
+  const [conv, setConv] = useState(0);
   const [shown, setShown] = useState(0);
   const [typing, setTyping] = useState(false);
+  // bumped on every (re)start so the effect below replays from an empty chat
+  const [round, setRound] = useState(0);
+  const messages = conversations[conv].messages;
 
-  // With reduced motion, the whole conversation is shown at once.
-  const visibleCount = reduce ? messages.length : shown;
+  function playConversation(i: number) {
+    setConv(i);
+    setRound((r) => r + 1);
+  }
 
   useEffect(() => {
-    if (reduce) return;
+    if (reduce || !inView) return;
+
     const timers: ReturnType<typeof setTimeout>[] = [];
-    let at = 500;
+    const at = (ms: number, fn: () => void) => timers.push(setTimeout(fn, ms));
+
+    // start each round from an empty chat
+    at(0, () => {
+      setShown(0);
+      setTyping(false);
+    });
+
+    let time = START_DELAY;
     messages.forEach((m, i) => {
       if (m.from === "me") {
-        timers.push(setTimeout(() => setTyping(true), at));
-        at += 1000;
+        at(time, () => setTyping(true));
+        time += TYPING_TIME;
       }
-      timers.push(
-        setTimeout(() => {
-          setTyping(false);
-          setShown(i + 1);
-        }, at),
-      );
-      at += 900;
+      at(time, () => {
+        setTyping(false);
+        setShown(i + 1);
+      });
+      time += READ_TIME;
     });
+
+    at(time + RESTART_AFTER, () => playConversation((conv + 1) % conversations.length));
+
     return () => timers.forEach(clearTimeout);
-  }, [reduce, messages.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [reduce, inView, round]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // With reduced motion the whole conversation is shown at once, without animation.
+  const visible = reduce ? messages : messages.slice(0, shown);
 
   return (
     <figure
@@ -52,41 +87,78 @@ export function ChatDemo() {
         </span>
         <span className="flex flex-col leading-tight">
           <span className="font-semibold">{t("name")}</span>
-          <span className="text-xs text-ink-soft">{t("status")}</span>
+          <span className="text-xs text-ink-soft">{t(typing ? "typing" : "status")}{typing && "…"}</span>
         </span>
       </figcaption>
 
-      <div className="flex flex-col gap-2.5 bg-[radial-gradient(circle_at_1px_1px,var(--color-lilac-deep)_1px,transparent_0)] bg-[size:18px_18px] px-4 py-5">
-        {messages.map((m, i) => {
-          const visible = i < visibleCount;
-          const mine = m.from === "client";
-          const typingHere = typing && i === visibleCount;
-          return (
-            <div key={i} className={`relative flex flex-col ${mine ? "items-end" : "items-start"}`}>
-              {typingHere && (
-                <span
-                  aria-hidden="true"
-                  className="absolute start-0 top-0 flex h-10 items-center gap-1 rounded-3xl rounded-es-md bg-lilac px-4"
-                >
-                  <span className="typing-dot size-1.5 rounded-full bg-violet" />
-                  <span className="typing-dot size-1.5 rounded-full bg-violet" />
-                  <span className="typing-dot size-1.5 rounded-full bg-violet" />
-                </span>
-              )}
-            <motion.p
-              aria-hidden={!visible}
-              initial={false}
-              animate={visible ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 10, scale: 0.97 }}
-              transition={{ type: "spring", stiffness: 380, damping: 30 }}
-              className={`max-w-[85%] rounded-3xl px-4 py-2.5 text-[0.95rem] leading-relaxed ${
-                mine ? "rounded-ee-md bg-saffron text-night" : "rounded-es-md bg-violet text-white"
-              }`}
+      {/* full conversation for screen readers; the animated version below is decorative */}
+      <ol className="sr-only">
+        {messages.map((m, i) => (
+          <li key={i}>{m.text}</li>
+        ))}
+      </ol>
+
+      <div
+        ref={boxRef}
+        aria-hidden="true"
+        data-chat-box
+        className="flex h-[22rem] flex-col justify-end gap-2.5 overflow-hidden bg-[radial-gradient(circle_at_1px_1px,var(--color-lilac-deep)_1px,transparent_0)] bg-[size:18px_18px] px-4 py-5 [mask-image:linear-gradient(to_bottom,transparent,black_2.5rem)]"
+      >
+        <AnimatePresence initial={false} mode="popLayout">
+          {visible.map((m, i) => {
+            const mine = m.from === "client";
+            // bubbles grow out of their tail corner; in RTL the sides swap
+            const onRight = mine !== (locale === "fa");
+            return (
+              <motion.p
+                key={`${round}-${i}`}
+                layout={!reduce}
+                initial={reduce ? false : { opacity: 0, y: 16, scale: 0.92 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, transition: { duration: 0.25 } }}
+                transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                style={{ transformOrigin: onRight ? "bottom right" : "bottom left" }}
+                className={`max-w-[85%] rounded-3xl px-4 py-2.5 text-[0.95rem] leading-relaxed ${
+                  mine
+                    ? "self-end rounded-ee-md bg-saffron text-night"
+                    : "self-start rounded-es-md bg-violet text-white"
+                }`}
+              >
+                {m.text}
+              </motion.p>
+            );
+          })}
+
+          {typing && (
+            <motion.span
+              key={`typing-${round}-${shown}`}
+              layout
+              initial={{ opacity: 0, y: 10, scale: 0.9 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.12 } }}
+              transition={{ type: "spring", stiffness: 420, damping: 32 }}
+              className="flex h-10 items-center gap-1 self-start rounded-3xl rounded-es-md bg-lilac-deep px-4"
             >
-              {m.text}
-            </motion.p>
-            </div>
-          );
-        })}
+              <span className="typing-dot size-1.5 rounded-full bg-violet" />
+              <span className="typing-dot size-1.5 rounded-full bg-violet" />
+              <span className="typing-dot size-1.5 rounded-full bg-violet" />
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </div>
+
+      <div role="group" aria-label={t("pick")} className="flex gap-2 overflow-x-auto border-t border-ink/10 px-4 py-3">
+        {conversations.map((c, i) => (
+          <button
+            key={c.topic}
+            type="button"
+            aria-pressed={i === conv}
+            onClick={() => playConversation(i)}
+            className="shrink-0 rounded-full bg-lilac px-3.5 py-1.5 text-sm hover:bg-lilac-deep aria-pressed:bg-violet aria-pressed:text-white"
+          >
+            {c.topic}
+          </button>
+        ))}
       </div>
     </figure>
   );

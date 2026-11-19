@@ -28,11 +28,35 @@
     "name": "Mona",
     "status": "Usually replies within an hour",
     "typing": "typing",
-    "messages": [
-      { "from": "client", "text": "Hi! I run a café and want customers to order online." },
-      { "from": "me", "text": "Hi! A website with an online menu or a Telegram bot would both work. Where are most of your customers?" },
-      { "from": "client", "text": "They're all on Telegram. A bot sounds better." },
-      { "from": "me", "text": "Agreed. Send me your menu and prices and you'll have a first draft by tomorrow." }
+    "pick": "Sample conversations",
+    "conversations": [
+      {
+        "topic": "Café",
+        "messages": [
+          { "from": "client", "text": "Hi! I run a café and want customers to order online." },
+          { "from": "me", "text": "Hi! A website with an online menu or a Telegram bot would both work. Where are most of your customers?" },
+          { "from": "client", "text": "They're all on Telegram. A bot sounds better." },
+          { "from": "me", "text": "Agreed. Send me your menu and prices and you'll have a first draft by tomorrow." }
+        ]
+      },
+      {
+        "topic": "Trading",
+        "messages": [
+          { "from": "client", "text": "Hi, I trade crypto. I want to know right away when a price hits a certain level." },
+          { "from": "me", "text": "Hi! I'll build a Telegram bot that watches prices live and messages you at the levels you set." },
+          { "from": "client", "text": "Great. Could it also log my trades so I can see my profit and loss?" },
+          { "from": "me", "text": "Yes, I'll add a trading journal with a profit-and-loss chart. I'll send you a simple demo tomorrow." }
+        ]
+      },
+      {
+        "topic": "Beauty salon",
+        "messages": [
+          { "from": "client", "text": "Hi, I run a beauty salon and I still write appointments in a notebook." },
+          { "from": "me", "text": "Hi! With a booking app, clients see the free slots and book themselves." },
+          { "from": "client", "text": "Love it! Can it remind them too? Lots of people forget." },
+          { "from": "me", "text": "Yes, an automatic text reminder goes out the day before. Shall we set up a quick call to go over the details?" }
+        ]
+      }
     ]
   },
   "services": {
