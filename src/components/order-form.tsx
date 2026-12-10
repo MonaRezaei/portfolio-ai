@@ -10,7 +10,7 @@ import { SELECT_SERVICE_EVENT } from "./service-link";
 const budgets = ["unsure", "low", "mid", "high"] as const;
 
 const field =
-  "w-full rounded-2xl border-2 border-transparent bg-white px-4 py-3 text-night placeholder:text-night/50 focus:border-saffron focus:outline-none aria-[invalid=true]:border-pom";
+  "w-full rounded-2xl border-2 border-transparent bg-white px-4 py-3 text-night placeholder:text-night/50 focus:border-highlight focus:outline-none aria-[invalid=true]:border-danger";
 
 export function OrderForm() {
   const t = useTranslations("order");
@@ -44,7 +44,7 @@ export function OrderForm() {
   if (showSuccess) {
     return (
       <div ref={statusRef} tabIndex={-1} role="status" className="flex flex-col items-start gap-5 rounded-[2rem] bg-white p-8 text-night">
-        <span className="grid size-14 place-items-center rounded-full bg-teal">
+        <span className="grid size-14 place-items-center rounded-full bg-support">
           <CheckIcon className="size-7" />
         </span>
         <p className="text-lg">{t("success")}</p>
@@ -63,7 +63,7 @@ export function OrderForm() {
 
   const errorText = (f: OrderField) =>
     invalid(f) ? (
-      <p id={`${f}-error`} className="mt-2 text-sm font-medium text-saffron">
+      <p id={`${f}-error`} className="mt-2 text-sm font-medium text-danger-soft">
         {t(`errors.${f}`)}
       </p>
     ) : null;
@@ -130,7 +130,7 @@ export function OrderForm() {
           {services.map((s) => (
             <label
               key={s}
-              className="lift cursor-pointer rounded-full border-2 border-white/30 px-5 py-2.5 has-[:checked]:border-saffron has-[:checked]:bg-saffron has-[:checked]:text-night has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-pom"
+              className="lift cursor-pointer rounded-full border-2 border-white/30 px-5 py-2.5 has-[:checked]:border-highlight has-[:checked]:bg-highlight has-[:checked]:text-night has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-highlight"
             >
               <input
                 type="radio"
@@ -179,7 +179,7 @@ export function OrderForm() {
 
       <div aria-live="polite">
         {state.status === "error" && state.error && (
-          <p role="alert" className="rounded-2xl bg-pom px-4 py-3 font-medium text-white">
+          <p role="alert" className="rounded-2xl bg-danger px-4 py-3 font-medium text-white">
             {t(`errors.${state.error}`)}
           </p>
         )}
@@ -188,7 +188,7 @@ export function OrderForm() {
       <button
         type="submit"
         disabled={pending}
-        className="lift self-start rounded-full bg-saffron px-8 py-3.5 text-lg font-semibold text-night hover:bg-[#ffc24d] disabled:cursor-wait disabled:opacity-70"
+        className="lift self-start rounded-full bg-brand px-8 py-3.5 text-lg font-semibold text-white hover:bg-brand-strong disabled:cursor-wait disabled:opacity-70"
       >
         {pending ? `${t("sending")}…` : t("submit")}
       </button>

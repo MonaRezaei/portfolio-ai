@@ -76,12 +76,12 @@ export function ChatDemo() {
   return (
     <figure
       aria-label={t("label")}
-      className="relative w-full max-w-md overflow-hidden rounded-[2rem] bg-paper shadow-2xl shadow-violet/25 ring-1 ring-ink/5"
+      className="relative w-full max-w-md overflow-hidden rounded-[2rem] bg-surface shadow-2xl shadow-brand/25 ring-1 ring-ink/5"
     >
       <figcaption className="flex items-center gap-3 border-b border-ink/10 px-5 py-4">
         <span
           aria-hidden="true"
-          className="grid size-11 place-items-center rounded-full bg-violet font-display text-xl text-white"
+          className="grid size-11 place-items-center rounded-full bg-brand font-display text-xl text-white"
         >
           {locale === "fa" ? "م" : "M"}
         </span>
@@ -102,7 +102,7 @@ export function ChatDemo() {
         ref={boxRef}
         aria-hidden="true"
         data-chat-box
-        className="flex h-[22rem] flex-col justify-end gap-2.5 overflow-hidden bg-[radial-gradient(circle_at_1px_1px,var(--color-lilac-deep)_1px,transparent_0)] bg-[size:18px_18px] px-4 py-5 [mask-image:linear-gradient(to_bottom,transparent,black_2.5rem)]"
+        className="flex h-[22rem] flex-col justify-end gap-2.5 overflow-hidden bg-[radial-gradient(circle_at_1px_1px,var(--color-canvas-deep)_1px,transparent_0)] bg-[size:18px_18px] px-4 py-5 [mask-image:linear-gradient(to_bottom,transparent,black_2.5rem)]"
       >
         <AnimatePresence initial={false} mode="popLayout">
           {visible.map((m, i) => {
@@ -120,8 +120,8 @@ export function ChatDemo() {
                 style={{ transformOrigin: onRight ? "bottom right" : "bottom left" }}
                 className={`max-w-[85%] rounded-3xl px-4 py-2.5 text-[0.95rem] leading-relaxed ${
                   mine
-                    ? "self-end rounded-ee-md bg-saffron text-night"
-                    : "self-start rounded-es-md bg-violet text-white"
+                    ? "self-end rounded-ee-md bg-highlight text-night"
+                    : "self-start rounded-es-md bg-brand text-white"
                 }`}
               >
                 {m.text}
@@ -137,11 +137,11 @@ export function ChatDemo() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.12 } }}
               transition={{ type: "spring", stiffness: 420, damping: 32 }}
-              className="flex h-10 items-center gap-1 self-start rounded-3xl rounded-es-md bg-lilac-deep px-4"
+              className="flex h-10 items-center gap-1 self-start rounded-3xl rounded-es-md bg-canvas-deep px-4"
             >
-              <span className="typing-dot size-1.5 rounded-full bg-violet" />
-              <span className="typing-dot size-1.5 rounded-full bg-violet" />
-              <span className="typing-dot size-1.5 rounded-full bg-violet" />
+              <span className="typing-dot size-1.5 rounded-full bg-brand" />
+              <span className="typing-dot size-1.5 rounded-full bg-brand" />
+              <span className="typing-dot size-1.5 rounded-full bg-brand" />
             </motion.span>
           )}
         </AnimatePresence>
@@ -154,7 +154,7 @@ export function ChatDemo() {
             type="button"
             aria-pressed={i === conv}
             onClick={() => playConversation(i)}
-            className="lift shrink-0 rounded-full bg-lilac px-3.5 py-1.5 text-sm hover:bg-lilac-deep aria-pressed:bg-violet aria-pressed:text-white"
+            className="lift shrink-0 rounded-full bg-canvas px-3.5 py-1.5 text-sm hover:bg-canvas-deep aria-pressed:bg-brand aria-pressed:text-white"
           >
             {c.topic}
           </button>

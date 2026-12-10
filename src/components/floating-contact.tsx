@@ -12,8 +12,8 @@ export function FloatingContact() {
   const reduce = useReducedMotion();
 
   const links = [
-    site.telegram && { href: `https://t.me/${site.telegram}`, label: t("telegram"), Icon: TelegramIcon, bg: "bg-violet" },
-    site.whatsapp && { href: `https://wa.me/${site.whatsapp}`, label: t("whatsapp"), Icon: WhatsAppIcon, bg: "bg-teal" },
+    site.telegram && { href: `https://t.me/${site.telegram}`, label: t("telegram"), Icon: TelegramIcon, bg: "bg-brand" },
+    site.whatsapp && { href: `https://wa.me/${site.whatsapp}`, label: t("whatsapp"), Icon: WhatsAppIcon, bg: "bg-brand-strong" },
   ].filter(Boolean) as { href: string; label: string; Icon: typeof ChatIcon; bg: string }[];
 
   if (links.length === 0) return null;
@@ -52,7 +52,7 @@ export function FloatingContact() {
         aria-expanded={open}
         aria-controls="floating-links"
         aria-label={t("floating")}
-        className="lift grid size-14 place-items-center rounded-full bg-pom text-white shadow-lg shadow-pom/30"
+        className="lift grid size-14 place-items-center rounded-full bg-brand text-white shadow-lg shadow-brand/30"
       >
         {open ? <CloseIcon /> : <ChatIcon />}
       </button>

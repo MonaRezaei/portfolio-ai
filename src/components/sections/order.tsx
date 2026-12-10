@@ -15,7 +15,7 @@ export function Order() {
   return (
     <section id="order" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
       <div className="relative grid gap-12 overflow-hidden rounded-[2.5rem] bg-night p-8 text-white dark:ring-1 dark:ring-white/10 sm:p-12 lg:grid-cols-[1fr_1.4fr]">
-        <div aria-hidden="true" className="absolute -bottom-20 -start-20 size-64 rounded-full bg-violet/60" />
+        <div aria-hidden="true" className="absolute -bottom-20 -start-20 size-64 rounded-full bg-brand/60" />
         <div className="relative">
           <h2 className="text-5xl sm:text-6xl">{t("order.title")}</h2>
           <p className="mt-5 max-w-[45ch] text-lg text-white/80">{t("order.body")}</p>

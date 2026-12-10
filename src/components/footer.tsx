@@ -22,7 +22,7 @@ export function Footer() {
               href={href}
               target={href.startsWith("http") ? "_blank" : undefined}
               rel="noopener noreferrer"
-              className="lift flex items-center gap-2 rounded-full px-3 py-2 text-sm hover:bg-lilac-deep"
+              className="lift flex items-center gap-2 rounded-full px-3 py-2 text-sm hover:bg-canvas-deep"
             >
               <Icon className="size-5" />
               {label}

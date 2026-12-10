@@ -87,7 +87,7 @@ function ThemeSwitcher({ labels = DEFAULT_LABELS }: { labels?: ThemeSwitcherLabe
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.3 }}
-      className="inline-flex items-center overflow-hidden rounded-full bg-paper ring-1 ring-ink/10 ring-inset"
+      className="inline-flex items-center overflow-hidden rounded-full bg-surface ring-1 ring-ink/10 ring-inset"
       role="radiogroup"
       aria-label={labels.group}
     >

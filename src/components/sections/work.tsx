@@ -26,7 +26,7 @@ function ProjectImage({ id }: { id: string }) {
         className="object-cover transition-transform duration-500 group-hover:scale-105"
       />
       {/* fade the photo into the card so the text stays readable */}
-      <div className="absolute inset-0 bg-linear-to-t from-paper from-35% via-paper/80 to-paper/0" />
+      <div className="absolute inset-0 bg-linear-to-t from-surface from-35% via-surface/80 to-surface/0" />
     </>
   );
 }
@@ -45,7 +45,7 @@ export function Work() {
           href={site.github}
           target="_blank"
           rel="noopener noreferrer"
-          className="lift flex items-center gap-2 rounded-full border-2 border-ink px-5 py-2.5 font-semibold hover:bg-ink hover:text-paper"
+          className="lift flex items-center gap-2 rounded-full border-2 border-ink px-5 py-2.5 font-semibold hover:bg-ink hover:text-surface"
         >
           <GitHubIcon className="size-5" />
           {t("all")}

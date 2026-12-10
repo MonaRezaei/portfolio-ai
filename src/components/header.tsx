@@ -15,7 +15,7 @@ export function Header() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-ink/10 bg-lilac/85 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-ink/10 bg-canvas/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4 sm:px-6">
         <a href="#top" aria-label={t("home")} className="font-display text-2xl leading-none">
           {locale === "fa" ? "مونا رضایی" : "Mona Rezaei"}
@@ -47,7 +47,7 @@ export function Header() {
             locale={other}
             lang={other}
             aria-label={t("switchLabel")}
-            className="lift rounded-full px-3 py-1.5 text-sm font-medium hover:bg-lilac-deep"
+            className="lift rounded-full px-3 py-1.5 text-sm font-medium hover:bg-canvas-deep"
           >
             {t("switchTo")}
           </Link>
@@ -55,7 +55,7 @@ export function Header() {
 
         <a
           href="#order"
-          className="lift hidden rounded-full bg-ink px-5 py-2 text-sm font-medium text-paper hover:bg-violet hover:text-white sm:inline-block"
+          className="lift hidden rounded-full bg-ink px-5 py-2 text-sm font-medium text-surface hover:bg-brand hover:text-white sm:inline-block"
         >
           {t("order")}
         </a>
@@ -80,7 +80,7 @@ export function Header() {
                 <a
                   href={`#${s}`}
                   onClick={() => setOpen(false)}
-                  className="block rounded-lg px-2 py-3 text-lg hover:bg-lilac-deep"
+                  className="block rounded-lg px-2 py-3 text-lg hover:bg-canvas-deep"
                 >
                   {t(s)}
                 </a>

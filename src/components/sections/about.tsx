@@ -6,7 +6,7 @@ export function About() {
 
   return (
     <section id="about" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-      <div className="grid gap-12 rounded-[2.5rem] bg-paper p-8 sm:p-12 md:grid-cols-[1.2fr_1fr]">
+      <div className="grid gap-12 rounded-[2.5rem] bg-surface p-8 sm:p-12 md:grid-cols-[1.2fr_1fr]">
         <div>
           <h2 className="text-5xl sm:text-6xl">{t("title")}</h2>
           {(t.raw("body") as string[]).map((p) => (

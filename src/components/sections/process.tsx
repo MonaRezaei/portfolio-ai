@@ -2,7 +2,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 type Step = { title: string; body: string };
 
-const dots = ["bg-violet text-white", "bg-pom text-white", "bg-teal text-night", "bg-saffron text-night"];
+const dots = ["bg-brand text-white", "bg-support text-night", "bg-highlight text-night", "bg-ink text-surface"];
 
 export function Process() {
   const t = useTranslations("process");

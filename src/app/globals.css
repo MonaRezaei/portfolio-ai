@@ -3,22 +3,29 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /*
- * lilac / lilac-deep / paper / ink / ink-soft are surface + text tokens and
- * flip in dark mode. night (deep indigo) and white never change: use them for
- * text on the fixed accent colors (violet, teal, saffron, pom).
+ * Palette: "Graphite & Mint". To recolor the site, change the values here and
+ * in the dark-mode block below; components only use these role names.
+ *
+ * canvas / canvas-deep / surface / ink / ink-soft: page, cards and text; they
+ * flip in dark mode.
+ * brand (emerald): buttons, "website" card, my chat bubbles. White text on it.
+ * support (soft mint): "bot" card. highlight (soft lavender): "app" card and
+ * client chat bubbles. Use `night` (fixed dark graphite) for text on these two.
+ * danger: form errors only.
  */
 @theme {
-  --color-lilac: #f2eeff;
-  --color-lilac-deep: #e4dcff;
-  --color-ink: #1e1347;
-  --color-ink-soft: #4e4675;
-  --color-night: #1e1347;
-  --color-violet: #6a3df0;
-  --color-violet-dark: #4f25d0;
-  --color-teal: #14b8a2;
-  --color-saffron: #ffb21e;
-  --color-pom: #f2456a;
-  --color-paper: #ffffff;
+  --color-canvas: #f6f7f6;
+  --color-canvas-deep: #e7eae8;
+  --color-surface: #ffffff;
+  --color-ink: #151a18;
+  --color-ink-soft: #55605a;
+  --color-night: #151a18;
+  --color-brand: #047857;
+  --color-brand-strong: #065f46;
+  --color-support: #93cdb6;
+  --color-highlight: #c4b5fd;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fca5a5;
 
   --font-display: var(--font-lalezar), "Vazirmatn", system-ui, sans-serif;
   --font-sans: var(--font-vazir), system-ui, sans-serif;
@@ -30,21 +37,21 @@
  * reference the base tokens.
  */
 @theme {
-  --color-background: var(--color-lilac);
+  --color-background: var(--color-canvas);
   --color-foreground: var(--color-ink);
-  --color-primary: var(--color-violet);
+  --color-primary: var(--color-brand);
   --color-primary-foreground: #ffffff;
-  --color-secondary: var(--color-lilac-deep);
+  --color-secondary: var(--color-canvas-deep);
   --color-secondary-foreground: var(--color-ink);
-  --color-accent: var(--color-lilac-deep);
+  --color-accent: var(--color-canvas-deep);
   --color-accent-foreground: var(--color-ink);
-  --color-muted: var(--color-lilac-deep);
+  --color-muted: var(--color-canvas-deep);
   --color-muted-foreground: var(--color-ink-soft);
-  --color-destructive: var(--color-pom);
+  --color-destructive: var(--color-danger);
   --color-destructive-foreground: #ffffff;
   --color-border: color-mix(in oklab, var(--color-ink) 12%, transparent);
   --color-input: color-mix(in oklab, var(--color-ink) 15%, transparent);
-  --color-ring: var(--color-pom);
+  --color-ring: var(--color-brand);
 }
 
 /* Devices with a real hover (mouse/trackpad). Touch devices get the "hovered" layout by default. */
@@ -75,11 +82,11 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-lilac: #130c30;
-  --color-lilac-deep: #2b2163;
-  --color-paper: #1d1545;
-  --color-ink: #efeaff;
-  --color-ink-soft: #b3abd9;
+  --color-canvas: #0f1211;
+  --color-canvas-deep: #232927;
+  --color-surface: #181d1b;
+  --color-ink: #ecf1ee;
+  --color-ink-soft: #9da8a2;
 }
 
 html {
@@ -89,7 +96,7 @@ html {
 }
 
 body {
-  background: var(--color-lilac);
+  background: var(--color-canvas);
   color: var(--color-ink);
   font-family: var(--font-sans);
   line-height: 1.75;
@@ -111,13 +118,13 @@ p {
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-pom);
+  outline: 3px solid var(--color-brand);
   outline-offset: 3px;
   border-radius: 6px;
 }
 
 ::selection {
-  background: var(--color-saffron);
+  background: var(--color-highlight);
   color: var(--color-night);
 }
 

@@ -12,7 +12,7 @@ export function Faq() {
       <h2 className="text-5xl sm:text-6xl">{t("title")}</h2>
       <div className="mt-10 flex flex-col gap-3">
         {items.map((item) => (
-          <details key={item.q} className="group rounded-3xl bg-paper px-6 open:bg-lilac-deep">
+          <details key={item.q} className="group rounded-3xl bg-surface px-6 open:bg-canvas-deep">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg font-semibold [&::-webkit-details-marker]:hidden">
               {item.q}
               <PlusIcon className="size-5 shrink-0 transition-transform group-open:rotate-45" />
