@@ -188,7 +188,7 @@ export function OrderForm() {
       <button
         type="submit"
         disabled={pending}
-        className="lift self-start rounded-full bg-brand px-8 py-3.5 text-lg font-semibold text-white hover:bg-brand-strong disabled:cursor-wait disabled:opacity-70"
+        className="lift self-start rounded-full bg-action px-8 py-3.5 text-lg font-semibold text-white hover:bg-action-strong disabled:cursor-wait disabled:opacity-70"
       >
         {pending ? `${t("sending")}…` : t("submit")}
       </button>

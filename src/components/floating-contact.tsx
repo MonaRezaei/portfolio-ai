@@ -52,7 +52,7 @@ export function FloatingContact() {
         aria-expanded={open}
         aria-controls="floating-links"
         aria-label={t("floating")}
-        className="lift grid size-14 place-items-center rounded-full bg-brand text-white shadow-lg shadow-brand/30"
+        className="lift grid size-14 place-items-center rounded-full bg-action text-white shadow-lg shadow-action/30"
       >
         {open ? <CloseIcon /> : <ChatIcon />}
       </button>

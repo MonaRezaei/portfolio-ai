@@ -21,7 +21,7 @@ export default function OpengraphImage() {
           position: "relative",
         }}
       >
-        <div style={{ position: "absolute", right: -60, top: -60, width: 360, height: 360, borderRadius: 999, background: "#93cdb6" }} />
+        <div style={{ position: "absolute", right: -60, top: -60, width: 360, height: 360, borderRadius: 999, background: "#9ef2e5" }} />
         <div style={{ position: "absolute", right: 220, bottom: -90, width: 300, height: 260, borderRadius: 80, background: "#c4b5fd", transform: "rotate(-12deg)" }} />
         <div style={{ fontSize: 40, fontWeight: 700 }}>Mona Rezaei</div>
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
@@ -30,7 +30,7 @@ export default function OpengraphImage() {
           </div>
           <div style={{ display: "flex", gap: 16, fontSize: 32 }}>
             <span style={{ background: "#047857", color: "#fff", padding: "10px 28px", borderRadius: 999 }}>Websites</span>
-            <span style={{ background: "#93cdb6", color: "#151a18", padding: "10px 28px", borderRadius: 999 }}>Bots</span>
+            <span style={{ background: "#9ef2e5", color: "#151a18", padding: "10px 28px", borderRadius: 999 }}>Bots</span>
             <span style={{ background: "#c4b5fd", color: "#151a18", padding: "10px 28px", borderRadius: 999 }}>Apps</span>
           </div>
         </div>

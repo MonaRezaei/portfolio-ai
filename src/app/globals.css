@@ -8,9 +8,11 @@
  *
  * canvas / canvas-deep / surface / ink / ink-soft: page, cards and text; they
  * flip in dark mode.
- * brand (emerald): buttons, "website" card, my chat bubbles. White text on it.
- * support (soft mint): "bot" card. highlight (soft lavender): "app" card and
- * client chat bubbles. Use `night` (fixed dark graphite) for text on these two.
+ * brand (emerald): secondary buttons, "website" card, my chat bubbles.
+ * action (burnt orange): main call-to-action buttons. White text on both.
+ * support (pale mint, #5eead4 softened with white): "bot" card.
+ * highlight (soft lavender): "app" card and client chat bubbles.
+ * Use `night` (fixed dark graphite) for text on support and highlight.
  * danger: form errors only.
  */
 @theme {
@@ -22,7 +24,9 @@
   --color-night: #151a18;
   --color-brand: #047857;
   --color-brand-strong: #065f46;
-  --color-support: #93cdb6;
+  --color-action: #b45309;
+  --color-action-strong: #92400e;
+  --color-support: #9ef2e5;
   --color-highlight: #c4b5fd;
   --color-danger: #b91c1c;
   --color-danger-soft: #fca5a5;

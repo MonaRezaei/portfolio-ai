@@ -15,7 +15,7 @@ export function Hero() {
         <div className="mt-9 flex flex-wrap gap-3">
           <a
             href="#order"
-            className="lift rounded-full bg-brand px-7 py-3.5 text-lg font-semibold text-white shadow-lg shadow-brand/25 hover:bg-brand-strong"
+            className="lift rounded-full bg-action px-7 py-3.5 text-lg font-semibold text-white shadow-lg shadow-action/25 hover:bg-action-strong"
           >
             {t("ctaOrder")}
           </a>
