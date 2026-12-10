@@ -1,10 +1,11 @@
 // Portfolio entries. Titles and descriptions live in messages/*.json under work.projects.<id>.
 //
+// repo: GitHub repo name. The live demo is GitHub Pages: https://monarezaei.github.io/<repo>/
 // image: Unsplash photo id (images.unsplash.com/<id>), stand-in until real screenshots exist.
 // bento: placement in the 3x3 desktop grid (columns are mirrored in RTL):
 //
-//   gallery   quiz       sneakers
-//   gallery   tictactoe  sneakers
+//   gallery   quiz       chronometer
+//   gallery   tictactoe  chronometer
 //   color     tictactoe  snake
 export const projects = [
   {
@@ -22,10 +23,10 @@ export const projects = [
     bento: "lg:col-start-2 lg:col-end-3 lg:row-start-1 lg:row-end-2",
   },
   {
-    id: "sneakers",
-    repo: "sneakers",
+    id: "chronometer",
+    repo: "chronometer",
     tech: ["HTML", "CSS", "JavaScript"],
-    image: "photo-1542291026-7eec264c27ff",
+    image: "photo-1508962914676-134849a727f0",
     bento: "lg:col-start-3 lg:col-end-4 lg:row-start-1 lg:row-end-3",
   },
   {

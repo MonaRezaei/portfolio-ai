@@ -63,6 +63,17 @@ const BentoCard = ({
     )}
   >
     <div>{background}</div>
+    {/*
+      Makes the whole card clickable. Hidden from assistive tech and the tab
+      order: the CTA link below is the accessible version of the same link.
+    */}
+    <a
+      href={href}
+      tabIndex={-1}
+      aria-hidden="true"
+      className="absolute inset-0 z-[5]"
+      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+    />
     <div className="pointer-events-none z-10 flex -translate-y-10 transform-gpu flex-col gap-1 p-6 transition-all duration-300 can-hover:translate-y-0 can-hover:group-hover:-translate-y-10 can-hover:group-focus-within:-translate-y-10">
       <Icon className="h-12 w-12 origin-left scale-75 rtl:origin-right transform-gpu text-ink transition-all duration-300 ease-in-out can-hover:scale-100 can-hover:group-hover:scale-75 can-hover:group-focus-within:scale-75" />
       <h3 className="text-xl font-semibold text-ink">

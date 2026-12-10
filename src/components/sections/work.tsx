@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { BrainCircuitIcon, Gamepad2Icon, ImagesIcon, ListChecksIcon, PaletteIcon, ShoppingBagIcon } from "lucide-react";
+import { BrainCircuitIcon, Gamepad2Icon, ImagesIcon, ListChecksIcon, PaletteIcon, TimerIcon } from "lucide-react";
 import { BentoCard, BentoGrid } from "@/components/ui/bento-grid";
 import { projects } from "@/data/projects";
 import { site } from "@/lib/site";
@@ -9,7 +9,7 @@ import { GitHubIcon } from "../icons";
 const icons = {
   gallery: ImagesIcon,
   quiz: ListChecksIcon,
-  sneakers: ShoppingBagIcon,
+  chronometer: TimerIcon,
   tictactoe: BrainCircuitIcon,
   color: PaletteIcon,
   snake: Gamepad2Icon,
@@ -61,8 +61,8 @@ export function Work() {
               name={title}
               description={t(`projects.${p.id}.body`)}
               Icon={icons[p.id]}
-              href={`${site.github}/${p.repo}`}
-              cta={t("code")}
+              href={`${site.pages}/${p.repo}/`}
+              cta={t("open")}
               ctaLabel={t("view", { name: title })}
               external
               background={<ProjectImage id={p.image} />}

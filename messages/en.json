@@ -97,14 +97,14 @@
   "work": {
     "title": "Some of my work",
     "body": "The code for each one is on GitHub.",
-    "view": "View the code for {name}",
-    "code": "View code",
+    "view": "Open {name} in a new tab",
+    "open": "View project",
     "all": "All projects on GitHub",
     "projects": {
       "gallery": { "title": "3D gallery", "body": "An image gallery laid out in 3D that rotates as you move the mouse." },
       "tictactoe": { "title": "Tic-tac-toe with AI", "body": "Tic-tac-toe against an opponent that calculates its next move and rarely loses." },
       "quiz": { "title": "Quiz app", "body": "A multiple-choice quiz that keeps score and shows your final result." },
-      "sneakers": { "title": "Sneaker shop", "body": "A product page for a sneaker store." },
+      "chronometer": { "title": "Chronometer", "body": "A stopwatch that starts with one click and shows time down to the millisecond." },
       "snake": { "title": "Snake", "body": "The classic snake game, running in the browser." },
       "color": { "title": "Guess the color", "body": "A game where you pick the right color from its RGB code." }
     }
