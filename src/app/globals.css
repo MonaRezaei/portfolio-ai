@@ -25,6 +25,32 @@
 }
 
 /*
+ * shadcn/ui semantic tokens (used by src/components/ui/*), mapped onto the
+ * site palette above. They follow light/dark automatically because they only
+ * reference the base tokens.
+ */
+@theme {
+  --color-background: var(--color-lilac);
+  --color-foreground: var(--color-ink);
+  --color-primary: var(--color-violet);
+  --color-primary-foreground: #ffffff;
+  --color-secondary: var(--color-lilac-deep);
+  --color-secondary-foreground: var(--color-ink);
+  --color-accent: var(--color-lilac-deep);
+  --color-accent-foreground: var(--color-ink);
+  --color-muted: var(--color-lilac-deep);
+  --color-muted-foreground: var(--color-ink-soft);
+  --color-destructive: var(--color-pom);
+  --color-destructive-foreground: #ffffff;
+  --color-border: color-mix(in oklab, var(--color-ink) 12%, transparent);
+  --color-input: color-mix(in oklab, var(--color-ink) 15%, transparent);
+  --color-ring: var(--color-pom);
+}
+
+/* Devices with a real hover (mouse/trackpad). Touch devices get the "hovered" layout by default. */
+@custom-variant can-hover (@media (hover: hover));
+
+/*
  * Hover lift for every button on the site: rises 4px over 200ms
  * (same as hover:-translate-y-1 transition-transform duration-200).
  * Color changes on hover animate along with it. Mouse/trackpad only, so a

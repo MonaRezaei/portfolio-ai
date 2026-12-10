@@ -1,11 +1,54 @@
 // Portfolio entries. Titles and descriptions live in messages/*.json under work.projects.<id>.
+//
+// image: Unsplash photo id (images.unsplash.com/<id>), stand-in until real screenshots exist.
+// bento: placement in the 3x3 desktop grid (columns are mirrored in RTL):
+//
+//   gallery   quiz       sneakers
+//   gallery   tictactoe  sneakers
+//   color     tictactoe  snake
 export const projects = [
-  { id: "gallery", repo: "3D-Gallery", tech: ["HTML", "CSS", "JavaScript"], tone: "violet" },
-  { id: "tictactoe", repo: "Tic-Tac-Toe-with-Ai", tech: ["JavaScript", "AI"], tone: "pom" },
-  { id: "quiz", repo: "Quiz-app", tech: ["JavaScript"], tone: "teal" },
-  { id: "sneakers", repo: "sneakers", tech: ["HTML", "CSS", "JavaScript"], tone: "saffron" },
-  { id: "snake", repo: "Snake", tech: ["JavaScript", "Canvas"], tone: "teal" },
-  { id: "color", repo: "Guess-The-Color", tech: ["JavaScript"], tone: "violet" },
+  {
+    id: "gallery",
+    repo: "3D-Gallery",
+    tech: ["HTML", "CSS", "JavaScript"],
+    image: "photo-1554907984-15263bfd63bd",
+    bento: "lg:col-start-1 lg:col-end-2 lg:row-start-1 lg:row-end-3",
+  },
+  {
+    id: "quiz",
+    repo: "Quiz-app",
+    tech: ["JavaScript"],
+    image: "photo-1606326608606-aa0b62935f2b",
+    bento: "lg:col-start-2 lg:col-end-3 lg:row-start-1 lg:row-end-2",
+  },
+  {
+    id: "sneakers",
+    repo: "sneakers",
+    tech: ["HTML", "CSS", "JavaScript"],
+    image: "photo-1542291026-7eec264c27ff",
+    bento: "lg:col-start-3 lg:col-end-4 lg:row-start-1 lg:row-end-3",
+  },
+  {
+    id: "tictactoe",
+    repo: "Tic-Tac-Toe-with-Ai",
+    tech: ["JavaScript", "AI"],
+    image: "photo-1620712943543-bcc4688e7485",
+    bento: "lg:col-start-2 lg:col-end-3 lg:row-start-2 lg:row-end-4",
+  },
+  {
+    id: "color",
+    repo: "Guess-The-Color",
+    tech: ["JavaScript"],
+    image: "photo-1525909002-1b05e0c869d8",
+    bento: "lg:col-start-1 lg:col-end-2 lg:row-start-3 lg:row-end-4",
+  },
+  {
+    id: "snake",
+    repo: "Snake",
+    tech: ["JavaScript", "Canvas"],
+    image: "photo-1550745165-9bc0b252726f",
+    bento: "lg:col-start-3 lg:col-end-4 lg:row-start-3 lg:row-end-4",
+  },
 ] as const;
 
 export const skills = [

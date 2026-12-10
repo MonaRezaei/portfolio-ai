@@ -1,14 +1,35 @@
+import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { BrainCircuitIcon, Gamepad2Icon, ImagesIcon, ListChecksIcon, PaletteIcon, ShoppingBagIcon } from "lucide-react";
+import { BentoCard, BentoGrid } from "@/components/ui/bento-grid";
 import { projects } from "@/data/projects";
 import { site } from "@/lib/site";
 import { GitHubIcon } from "../icons";
 
-const tones = {
-  violet: "bg-violet text-white",
-  pom: "bg-pom text-white",
-  teal: "bg-teal text-night",
-  saffron: "bg-saffron text-night",
+const icons = {
+  gallery: ImagesIcon,
+  quiz: ListChecksIcon,
+  sneakers: ShoppingBagIcon,
+  tictactoe: BrainCircuitIcon,
+  color: PaletteIcon,
+  snake: Gamepad2Icon,
 } as const;
+
+function ProjectImage({ id }: { id: string }) {
+  return (
+    <>
+      <Image
+        src={`https://images.unsplash.com/${id}?auto=format&fit=crop&w=1200&q=70`}
+        alt=""
+        fill
+        sizes="(min-width: 1024px) 33vw, 100vw"
+        className="object-cover transition-transform duration-500 group-hover:scale-105"
+      />
+      {/* fade the photo into the card so the text stays readable */}
+      <div className="absolute inset-0 bg-linear-to-t from-paper from-35% via-paper/80 to-paper/0" />
+    </>
+  );
+}
 
 export function Work() {
   const t = useTranslations("work");
@@ -31,38 +52,25 @@ export function Work() {
         </a>
       </div>
 
-      <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <BentoGrid className="mt-12 auto-rows-[18rem] lg:auto-rows-[19rem] lg:grid-rows-3">
         {projects.map((p) => {
           const title = t(`projects.${p.id}.title`);
           return (
-            <li key={p.id}>
-              <a
-                href={`${site.github}/${p.repo}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={t("view", { name: title })}
-                className="group flex h-full flex-col overflow-hidden rounded-[2rem] bg-paper ring-1 ring-ink/5"
-              >
-                <div className={`flex aspect-[16/10] items-end p-6 ${tones[p.tone]}`}>
-                  <h3 className="text-4xl group-hover:underline group-hover:decoration-2 group-hover:underline-offset-8">
-                    {title}
-                  </h3>
-                </div>
-                <div className="flex flex-1 flex-col gap-4 p-6">
-                  <p className="text-ink-soft">{t(`projects.${p.id}.body`)}</p>
-                  <ul className="mt-auto flex flex-wrap gap-2" dir="ltr">
-                    {p.tech.map((tech) => (
-                      <li key={tech} className="rounded-full bg-lilac px-3 py-1 text-sm">
-                        {tech}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </a>
-            </li>
+            <BentoCard
+              key={p.id}
+              name={title}
+              description={t(`projects.${p.id}.body`)}
+              Icon={icons[p.id]}
+              href={`${site.github}/${p.repo}`}
+              cta={t("code")}
+              ctaLabel={t("view", { name: title })}
+              external
+              background={<ProjectImage id={p.image} />}
+              className={`rounded-[2rem] ${p.bento}`}
+            />
           );
         })}
-      </ul>
+      </BentoGrid>
     </section>
   );
 }

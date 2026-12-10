@@ -98,6 +98,7 @@
     "title": "Some of my work",
     "body": "The code for each one is on GitHub.",
     "view": "View the code for {name}",
+    "code": "View code",
     "all": "All projects on GitHub",
     "projects": {
       "gallery": { "title": "3D gallery", "body": "An image gallery laid out in 3D that rotates as you move the mouse." },
