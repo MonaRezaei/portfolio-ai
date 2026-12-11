@@ -40,5 +40,5 @@ export function Faq() {
     ),
   }));
 
-  return <DealSection id="faq" title={t("title")} cards={cards} columns={3} aspect={0.68} length={3} />;
+  return <DealSection id="faq" title={t("title")} cards={cards} columns={3} aspect={0.68} />;
 }

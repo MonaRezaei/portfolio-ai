@@ -15,7 +15,6 @@ export function DealSection({
   cards,
   columns,
   aspect,
-  length,
   headroom = 0.26,
 }: {
   id: string;
@@ -25,7 +24,6 @@ export function DealSection({
   cards: DealCard[];
   columns: number;
   aspect: number;
-  length: number;
   headroom?: number;
 }) {
   return (
@@ -34,7 +32,11 @@ export function DealSection({
         cards={cards}
         columns={columns}
         aspect={aspect}
-        length={length}
+        // The deal plays on its own once the section is in view (not tied to how far you scroll),
+        // so the section is one screen tall: about 1.7 s for 3 cards, 2 s for 5.
+        trigger="view"
+        duration={1200 + cards.length * 160}
+        length={1}
         radius={32}
         tint="#047857" // --color-brand
         tintInk="#ffffff"

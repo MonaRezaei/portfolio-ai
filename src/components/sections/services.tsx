@@ -58,5 +58,5 @@ export function Services() {
     };
   });
 
-  return <DealSection id="services" title={t("title")} cards={cards} columns={3} aspect={1.18} length={2.6} />;
+  return <DealSection id="services" title={t("title")} cards={cards} columns={3} aspect={1.18} />;
 }

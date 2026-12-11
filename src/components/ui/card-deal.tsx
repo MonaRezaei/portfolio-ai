@@ -12,6 +12,12 @@ import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
  *   clickable and lifts on hover; for keyboard and screen readers the card
  *   list (visually hidden) holds real links that appear when focused.
  *   `linkData` adds data-* attributes to those links (e.g. data-select-service).
+ * - 10 curl strips per card instead of 24 (see SEG), and the light fills the card as a tinted layer instead of a
+ *   masked second copy of the face (see Face), for a smooth frame rate.
+ * - trigger="view": instead of being scrubbed by the scroll, the whole deal
+ *   plays on its own (in `duration` ms) once the section comes into view, with
+ *   flights overlapping more for a smoother, quicker deal. On phones the landed
+ *   stack then scrolls with the page.
  */
 
 export type DealCard = {
@@ -51,13 +57,21 @@ type Props = {
   /** Share of the screen kept free above and below the grid. */
   headroom?: number;
   footroom?: number;
+  /** "scroll": the deal follows the scroll position (original). "view": it plays once, on its own, when the
+   *  section comes into view. */
+  trigger?: "scroll" | "view";
+  /** With trigger="view": how long the whole deal takes, in milliseconds. */
+  duration?: number;
   /** Layers inside the pinned screen, under the cards. They can read --p (scroll progress), --form (how many have
    *  landed, 0 to 1) and --pan (how far a phone's stack has scrolled up, in pixels). */
   children?: ReactNode;
   className?: string;
 };
 
-const SEG = 24; // strips per card, so the curl reads as one smooth bend
+// Strips per card, so the curl reads as one smooth bend. The original used 24; each strip holds a full copy of
+// the card face (plus the masked light copy), so 24 meant hundreds of 3D layers repainted every frame and the
+// deal stuttered. 10 still bends smoothly at a fraction of the cost.
+const SEG = 10;
 const HALF = SEG / 2;
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -67,22 +81,18 @@ function Face({ card }: { card: DealCard }) {
   return (
     <>
       <div className="absolute inset-0">{card.content}</div>
-      {/* The same face filled with the light, shown through a soft round mask anchored at the top right corner: it
-        grows to fill the card and shrinks back to drain it, its edge a wide soft curve. */}
-      <div
-        className="absolute inset-0"
+      {/* The light filling the card from the top right corner: it grows to fill the card and shrinks back to drain
+        it, its edge a wide soft curve. The original drew a second, light-coloured copy of the face through a mask
+        here; repainting that copy in every curl strip on every frame made the deal stutter, so this is a plain
+        tinted layer with the same shape (the face shows faintly through it while it's full). */}
+      <span
+        className="pointer-events-none absolute inset-0"
         style={{
-          ["--deal-bg" as string]: "var(--tint)",
-          ["--deal-ink" as string]: "var(--tint-ink)",
-          ["--deal-mute" as string]: "color-mix(in srgb, var(--tint-ink) 72%, transparent)",
-          maskImage:
-            "radial-gradient(circle at 100% 0%, #000 calc(var(--fill) * 150% - 40%), transparent calc(var(--fill) * 150%))",
-          WebkitMaskImage:
-            "radial-gradient(circle at 100% 0%, #000 calc(var(--fill) * 150% - 40%), transparent calc(var(--fill) * 150%))",
+          opacity: 0.9,
+          background:
+            "radial-gradient(circle at 100% 0%, var(--tint) calc(var(--fill) * 150% - 40%), transparent calc(var(--fill) * 150%))",
         }}
-      >
-        {card.content}
-      </div>
+      />
       {/* The light spans the whole card in every strip, so it reads as one surface. */}
       <span className="pointer-events-none absolute inset-0" style={{ background: "var(--shade)", opacity: "var(--sh)" }} />
       <span
@@ -163,6 +173,8 @@ export function CardDeal({
   curl = 100,
   headroom = 0.16,
   footroom = 0.12,
+  trigger = "scroll",
+  duration = 1800,
   children,
   className = "",
 }: Props) {
@@ -175,9 +187,11 @@ export function CardDeal({
     curl,
     headroom,
     footroom,
+    trigger,
+    duration,
   });
   useEffect(() => {
-    settings.current = { columns, aspect, length, curl, headroom, footroom };
+    settings.current = { columns, aspect, length, curl, headroom, footroom, trigger, duration };
   });
 
   useEffect(() => {
@@ -198,6 +212,8 @@ export function CardDeal({
     let side: number[] = []; // which corner each card comes from: -1 lower left, 1 lower right
     let box = { x: 0, y: 0, w: 0, h: 0 };
     const glow = { x: 0, y: 0, tx: 0, ty: 0, on: 0 };
+    let startedAt: number | null = null; // trigger="view": when the deal started playing
+    let pan = 0;
 
     const layout = () => {
       W = pane.clientWidth;
@@ -245,20 +261,35 @@ export function CardDeal({
     const frame = (now: number) => {
       const dt = Math.min(0.05, (now - then) / 1000);
       then = now;
-      const { curl } = settings.current;
+      const { curl, trigger, duration } = settings.current;
+      const timed = trigger === "view";
 
       const rect = sec.getBoundingClientRect();
-      const target = reduced ? 1 : clamp(-rect.top / Math.max(1, rect.height - H));
-      P = P < 0 ? target : P + (target - P) * (1 - Math.exp(-dt * 7));
+      const scrolled = clamp(-rect.top / Math.max(1, rect.height - H));
+      // timed: progress is time since the section came into view; otherwise it's the scroll position
+      const target = reduced ? 1 : timed ? (startedAt === null ? 0 : clamp((now - startedAt) / duration)) : scrolled;
+      P = timed || P < 0 ? target : P + (target - P) * (1 - Math.exp(-dt * 7));
       pane.style.setProperty("--p", P.toFixed(4));
 
       // One card after another: each starts STEP after the last and takes FLIGHT to land.
       // Each flight is long and the next starts well before it ends, so two cards are usually in the air.
-      const START = 0.04;
-      const FLIGHT = n > 1 ? (0.8 - START) / (1 + (n - 1) * 0.32) : 0.76;
-      const STEP = FLIGHT * 0.32;
-      const pt = clamp((P - (START + FLIGHT * 0.8)) / (0.95 - (START + FLIGHT * 0.8)));
-      const pan = overflow * smooth(pt);
+      // Timed deals overlap the flights more, so the deal is quicker and smoother; the last card lands at 72%
+      // of the time, leaving the rest for the light to drain out of the cards.
+      const START = timed ? 0 : 0.04;
+      const OVERLAP = timed ? 0.22 : 0.32;
+      const SPAN = timed ? 0.72 : 0.8 - START;
+      const FLIGHT = n > 1 ? SPAN / (1 + (n - 1) * OVERLAP) : SPAN;
+      const STEP = FLIGHT * OVERLAP;
+      // Phones: a stack taller than the screen scrolls up as the cards land (scroll mode) or with the page
+      // once they're down (timed mode).
+      let panTarget: number;
+      if (timed) {
+        panTarget = overflow * smooth(scrolled);
+      } else {
+        const pt = clamp((P - (START + FLIGHT * 0.8)) / (0.95 - (START + FLIGHT * 0.8)));
+        panTarget = overflow * smooth(pt);
+      }
+      pan = timed ? pan + (panTarget - pan) * (1 - Math.exp(-dt * 12)) : panTarget;
       pane.style.setProperty("--pan", pan.toFixed(1));
 
       let landed = 0;
@@ -323,7 +354,11 @@ export function CardDeal({
 
       // Rest once the scroll has eased in and the light has caught up with the pointer, or when off screen; a scroll,
       // the pointer or a resize wakes it.
-      const moving = Math.abs(target - P) > 1e-4 || Math.abs(glow.tx - glow.x) + Math.abs(glow.ty - glow.y) > 0.5;
+      const moving =
+        Math.abs(target - P) > 1e-4 ||
+        (timed && startedAt !== null && target < 1) ||
+        Math.abs(panTarget - pan) > 0.5 ||
+        Math.abs(glow.tx - glow.x) + Math.abs(glow.ty - glow.y) > 0.5;
       if (visible && moving) raf = requestAnimationFrame(frame);
       else running = false;
     };
@@ -344,6 +379,17 @@ export function CardDeal({
       { rootMargin: "100px" },
     );
     io.observe(sec);
+    // trigger="view": start the deal once the section's top is in the upper two thirds of the screen
+    const startIo = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting && startedAt === null && settings.current.trigger === "view") {
+          startedAt = performance.now();
+          wake();
+        }
+      },
+      { rootMargin: "0px 0px -35% 0px" },
+    );
+    startIo.observe(sec);
     addEventListener("scroll", wake, { passive: true });
 
     layout();
@@ -371,6 +417,7 @@ export function CardDeal({
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
+      startIo.disconnect();
       removeEventListener("scroll", wake);
       ro.disconnect();
       pane.removeEventListener("pointermove", onMove);
