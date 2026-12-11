@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { CloseIcon, MenuIcon } from "./icons";
 import { ThemeSwitcher } from "./ui/theme-switcher-1";
 
-const sections = ["services", "work", "process", "about", "faq"] as const;
+const sections = ["services", "work", "process", "about", "skills", "faq"] as const;
 
 export function Header() {
   const t = useTranslations("nav");
@@ -16,12 +16,29 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-ink/10 bg-canvas/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4 sm:px-6">
-        <a href="#top" aria-label={t("home")} className="font-display text-2xl leading-none">
-          {locale === "fa" ? "مونا رضایی" : "Mona Rezaei"}
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:gap-4 sm:px-6 lg:gap-6">
+        <a
+          href="#top"
+          aria-label={t("home")}
+          onClick={(e) => {
+            // scroll to the very top (the hero sits under the sticky header) and drop the #top hash
+            e.preventDefault();
+            const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+            history.replaceState(null, "", window.location.pathname);
+            setOpen(false);
+          }}
+          className="lift shrink-0 rounded-lg"
+        >
+          {/* Same English logo in both languages. The PNG is white-only, so it is used as a
+              mask and filled with the text color: dark in light mode, light in dark mode. */}
+          <span
+            aria-hidden="true"
+            className="block h-8 w-[100px] bg-ink sm:h-9 sm:w-[115px] [mask:url(/logo.png)_center/contain_no-repeat] [-webkit-mask:url(/logo.png)_center/contain_no-repeat]"
+          />
         </a>
 
-        <nav aria-label={t("menu")} className="ms-auto hidden md:block">
+        <nav aria-label={t("menu")} className="ms-auto hidden lg:block">
           <ul className="flex items-center gap-6 text-[0.95rem]">
             {sections.map((s) => (
               <li key={s}>
@@ -33,7 +50,7 @@ export function Header() {
           </ul>
         </nav>
 
-        <div className="ms-auto flex items-center gap-1 md:ms-0">
+        <div className="ms-auto flex items-center gap-1 lg:ms-0">
           <ThemeSwitcher
             labels={{
               group: t("theme.group"),
@@ -47,7 +64,7 @@ export function Header() {
             locale={other}
             lang={other}
             aria-label={t("switchLabel")}
-            className="lift rounded-full px-3 py-1.5 text-sm font-medium hover:bg-canvas-deep"
+            className="lift rounded-full px-2 py-1.5 text-sm font-medium hover:bg-canvas-deep sm:px-3"
           >
             {t("switchTo")}
           </Link>
@@ -62,7 +79,7 @@ export function Header() {
 
         <button
           type="button"
-          className="lift -me-2 rounded-full p-2 md:hidden"
+          className="lift -me-2 shrink-0 rounded-full p-2 lg:hidden"
           aria-expanded={open}
           aria-controls="mobile-nav"
           aria-label={open ? t("close") : t("menu")}
@@ -73,7 +90,7 @@ export function Header() {
       </div>
 
       {open && (
-        <nav id="mobile-nav" aria-label={t("menu")} className="border-t border-ink/10 md:hidden">
+        <nav id="mobile-nav" aria-label={t("menu")} className="border-t border-ink/10 lg:hidden">
           <ul className="mx-auto flex max-w-6xl flex-col px-4 py-3">
             {[...sections, "order" as const].map((s) => (
               <li key={s}>

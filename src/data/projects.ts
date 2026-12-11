@@ -51,19 +51,3 @@ export const projects = [
     bento: "lg:col-start-3 lg:col-end-4 lg:row-start-3 lg:row-end-4",
   },
 ] as const;
-
-export const skills = [
-  "HTML",
-  "CSS",
-  "JavaScript",
-  "TypeScript",
-  "React",
-  "Next.js",
-  "Tailwind CSS",
-  "Node.js",
-  "Python",
-  "Telegram Bot API",
-  "OpenAI / Claude API",
-  "Figma",
-  "Git",
-];
