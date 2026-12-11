@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
@@ -79,12 +80,16 @@ export function ChatDemo() {
       className="relative w-full max-w-md overflow-hidden rounded-[2rem] bg-surface shadow-2xl shadow-brand/25 ring-1 ring-ink/5"
     >
       <figcaption className="flex items-center gap-3 border-b border-ink/10 px-5 py-4">
-        <span
-          aria-hidden="true"
-          className="grid size-11 place-items-center rounded-full bg-brand font-display text-xl text-white"
-        >
-          {locale === "fa" ? "م" : "M"}
-        </span>
+        {/* Mona's photo (public/mona-avatar.jpg: a 192px head-and-shoulders crop of the original portrait).
+            Decorative: her name is right next to it. When replacing the photo, use a new file name:
+            browsers cache optimized images for hours by URL. */}
+        <Image
+          src="/mona-avatar.jpg"
+          alt=""
+          width={44}
+          height={44}
+          className="size-11 shrink-0 rounded-full object-cover"
+        />
         <span className="flex flex-col leading-tight">
           <span className="font-semibold">{t("name")}</span>
           <span className="text-xs text-ink-soft">{t(typing ? "typing" : "status")}{typing && "…"}</span>
