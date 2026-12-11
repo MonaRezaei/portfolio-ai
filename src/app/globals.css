@@ -132,6 +132,26 @@ p {
   color: var(--color-night);
 }
 
+/*
+ * Mouse light behind the page content (src/components/cursor-glow.tsx).
+ * --glow is how strong the mint is: stronger on the light background so it
+ * shows, softer in dark mode so it doesn't glare.
+ */
+.cursor-glow {
+  --glow: 55%;
+  background: radial-gradient(
+    520px circle at var(--x, 50%) var(--y, 50%),
+    color-mix(in oklab, var(--color-support) var(--glow), transparent) 0%,
+    color-mix(in oklab, var(--color-support) calc(var(--glow) * 0.45), transparent) 35%,
+    color-mix(in oklab, var(--color-support) calc(var(--glow) * 0.12), transparent) 55%,
+    transparent 72%
+  );
+}
+
+:root[data-theme="dark"] .cursor-glow {
+  --glow: 26%;
+}
+
 /* typing indicator in the hero chat */
 @keyframes typing-dot {
   0%,

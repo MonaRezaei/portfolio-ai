@@ -24,8 +24,18 @@ export function OrderForm() {
   // "Order this" buttons in the services section preselect a service.
   useEffect(() => {
     const onSelect = (e: Event) => setService((e as CustomEvent<Service>).detail);
+    // links anywhere on the page with data-select-service="<service>" (e.g. the dealt service cards)
+    const onClick = (e: MouseEvent) => {
+      const link = (e.target as Element | null)?.closest?.("[data-select-service]");
+      const value = link?.getAttribute("data-select-service");
+      if (value && (services as readonly string[]).includes(value)) setService(value as Service);
+    };
     window.addEventListener(SELECT_SERVICE_EVENT, onSelect);
-    return () => window.removeEventListener(SELECT_SERVICE_EVENT, onSelect);
+    document.addEventListener("click", onClick);
+    return () => {
+      window.removeEventListener(SELECT_SERVICE_EVENT, onSelect);
+      document.removeEventListener("click", onClick);
+    };
   }, []);
 
   // After a failed submit, move focus to the first field that needs fixing.
