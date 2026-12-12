@@ -22,6 +22,8 @@ const vazir = Vazirmatn({
   display: "swap",
 });
 
+const openAtTopScript = `(function(){try{if("scrollRestoration" in history)history.scrollRestoration="manual";if(location.hash)history.replaceState(history.state,"",location.pathname+location.search);}catch(e){}window.scrollTo(0,0);})();`;
+
 type Props = {
   children: React.ReactNode;
   params: Promise<{ locale: string }>;
@@ -73,6 +75,13 @@ export default async function LocaleLayout({ children, params }: Props) {
       className={`${lalezar.variable} ${vazir.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        {/* Always open at the top of the page: don't restore the previous scroll position on reload, and drop a
+            #section hash left in the address (e.g. #order after clicking a service card), which would otherwise
+            jump to that section. A plain inline script in <head> so it runs before the browser reaches the
+            section (next/script's beforeInteractive runs too late in the App Router). In-page links keep working. */}
+        <script dangerouslySetInnerHTML={{ __html: openAtTopScript }} />
+      </head>
       <body className="antialiased">
         <CursorGlow />
         <ThemeProvider>
