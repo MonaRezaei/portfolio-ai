@@ -18,6 +18,7 @@ import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
  *   plays on its own (in `duration` ms) once the section comes into view, with
  *   flights overlapping more for a smoother, quicker deal. On phones the landed
  *   stack then scrolls with the page.
+ * - In Firefox the cards fly flat, without the curl (see noCurl).
  */
 
 export type DealCard = {
@@ -200,6 +201,9 @@ export function CardDeal({
     const els = [...pane.querySelectorAll<HTMLDivElement>("[data-card]")];
     const light = pane.querySelector<HTMLDivElement>("[data-light]")!;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Firefox splits the touching 3D strips of a curled card into pieces and draws hairline seams where they
+    // meet (light lines across the card in flight). There the card flies flat: one face, no strips, no seams.
+    const noCurl = reduced || /firefox\//i.test(navigator.userAgent);
     const n = els.length;
     let raf = 0;
     let then = performance.now();
@@ -320,7 +324,7 @@ export function CardDeal({
 
         // Curled on its inner edge (the side facing the middle of the grid), bending away like a sheet caught by
         // the wind, and still a little curled until it's down.
-        const bend = reduced ? 0 : curl * (1 - t) ** 1.2;
+        const bend = noCurl ? 0 : curl * (1 - t) ** 1.2;
         const inner = bend / HALF;
         const outer = (bend * 0.08) / HALF;
         const flat = bend < 0.25;
