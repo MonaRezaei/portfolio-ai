@@ -255,6 +255,7 @@
     "sending": "Sending",
     "success": "Request received. I'll contact you within 24 hours using the details you gave.",
     "sendAnother": "Send another request",
+    "continueWithMini": "Continue with mini on Telegram",
     "errors": {
       "name": "Enter your name.",
       "contact": "Enter a way to reach you so I can reply.",

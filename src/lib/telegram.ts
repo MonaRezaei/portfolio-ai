@@ -4,9 +4,9 @@ import { ProxyAgent, fetch as undiciFetch } from "undici";
 const ATTEMPT_TIMEOUT_MS = 7000;
 
 /**
- * POSTs JSON to the Telegram Bot API. When TELEGRAM_PROXY is set (local
- * development in Iran, where Telegram is filtered) the request goes through
- * that HTTP proxy, since Node's fetch ignores the Windows/VPN system proxy.
+ * POSTs JSON to the Telegram Bot API. When TELEGRAM_PROXY is set (optional,
+ * local development behind a VPN) the request goes through that HTTP proxy,
+ * since Node's fetch ignores the Windows/VPN system proxy.
  * On Vercel TELEGRAM_PROXY is unset and the request goes out directly.
  *
  * Each proxied request opens a fresh tunnel: VPN proxies silently drop idle
@@ -47,6 +47,30 @@ async function postToTelegram(url: string, payload: unknown) {
 
 export function escapeHtml(s: string) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+/**
+ * Calls a Bot API method (sendMessage, copyMessage, ...) and returns its `result`, or null on any failure.
+ * Used by mini, the customer assistant, which talks to many chats; sendTelegramMessage below is the
+ * owner-only shortcut the order form uses.
+ */
+export async function callTelegram<T = unknown>(method: string, payload: Record<string, unknown>): Promise<T | null> {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  if (!token) {
+    console.error(`[telegram] TELEGRAM_BOT_TOKEN is missing (${method})`);
+    return null;
+  }
+  try {
+    const res = await postToTelegram(`https://api.telegram.org/bot${token}/${method}`, payload);
+    if (!res.ok) {
+      console.error(`[telegram] ${method} failed`, res.status, res.text);
+      return null;
+    }
+    return (JSON.parse(res.text) as { result: T }).result;
+  } catch (err) {
+    console.error(`[telegram] ${method} request failed`, err);
+    return null;
+  }
 }
 
 /** Sends an HTML-formatted message to the site owner's Telegram chat. Returns true on success. */

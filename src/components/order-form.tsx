@@ -3,8 +3,8 @@
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { submitOrder, type OrderField, type OrderState } from "@/app/actions/order";
-import { services, type Service } from "@/lib/site";
-import { CheckIcon } from "./icons";
+import { services, site, type Service } from "@/lib/site";
+import { CheckIcon, TelegramIcon } from "./icons";
 import { SELECT_SERVICE_EVENT } from "./service-link";
 
 const budgets = ["unsure", "low", "mid", "high"] as const;
@@ -58,13 +58,27 @@ export function OrderForm() {
           <CheckIcon className="size-7" />
         </span>
         <p className="text-lg">{t("success")}</p>
-        <button
-          type="button"
-          onClick={() => setDismissedId(state.id)}
-          className="lift rounded-full border-2 border-night px-5 py-2.5 font-semibold hover:bg-night hover:text-white"
-        >
-          {t("sendAnother")}
-        </button>
+        <div className="flex flex-wrap gap-3">
+          {/* mini, the assistant bot, picks up this order in Telegram */}
+          {site.bot && state.startId && (
+            <a
+              href={`https://t.me/${site.bot}?start=o${state.startId}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="lift flex items-center gap-2 rounded-full bg-night px-5 py-2.5 font-semibold text-white hover:bg-brand-strong"
+            >
+              <TelegramIcon className="size-5" />
+              {t("continueWithMini")}
+            </a>
+          )}
+          <button
+            type="button"
+            onClick={() => setDismissedId(state.id)}
+            className="lift rounded-full border-2 border-night px-5 py-2.5 font-semibold hover:bg-night hover:text-white"
+          >
+            {t("sendAnother")}
+          </button>
+        </div>
       </div>
     );
   }

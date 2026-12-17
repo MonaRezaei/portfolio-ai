@@ -6,7 +6,13 @@ import { TelegramIcon } from "../icons";
 
 export function Hero() {
   const t = useTranslations("hero");
-  const consultHref = site.telegram ? `https://t.me/${site.telegram}` : "#order";
+  // Free consultation starts with mini, the assistant bot, when it's set up; otherwise Mona's own Telegram.
+  const consultHref = site.bot
+    ? `https://t.me/${site.bot}?start=consult`
+    : site.telegram
+      ? `https://t.me/${site.telegram}`
+      : "#order";
+  const consultExternal = consultHref !== "#order";
 
   return (
     <HeroBackground>
@@ -26,7 +32,7 @@ export function Hero() {
             </a>
             <a
               href={consultHref}
-              target={site.telegram ? "_blank" : undefined}
+              target={consultExternal ? "_blank" : undefined}
               rel="noopener noreferrer"
               className="lift flex items-center gap-2 rounded-full border-2 border-ink px-6 py-3 text-lg font-semibold hover:bg-ink hover:text-surface"
             >

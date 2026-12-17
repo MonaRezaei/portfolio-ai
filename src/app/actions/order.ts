@@ -1,8 +1,10 @@
 "use server";
 
+import { randomBytes } from "node:crypto";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { services } from "@/lib/site";
+import { getStore } from "@/lib/mini/store";
 import { escapeHtml, sendTelegramMessage } from "@/lib/telegram";
 
 export type OrderField = "name" | "contact" | "message";
@@ -10,6 +12,8 @@ export type OrderField = "name" | "contact" | "message";
 export type OrderState = {
   status: "idle" | "success" | "error";
   id?: number;
+  /** Code for the "continue with mini in Telegram" link: /start o<startId> picks up this order. */
+  startId?: string;
   fieldErrors?: OrderField[];
   error?: "rate" | "server";
 };
@@ -78,5 +82,22 @@ export async function submitOrder(_prev: OrderState, formData: FormData): Promis
   ].join("\n");
 
   const ok = await sendTelegramMessage(text);
-  return ok ? { status: "success", id: Date.now() } : { status: "error", error: "server" };
+  if (!ok) return { status: "error", error: "server" };
+
+  // Keep the order for mini, so the customer can continue in Telegram where mini already knows it.
+  // The code is unguessable, since the link is the only key to it. A storage failure doesn't fail the order.
+  const startId = randomBytes(9).toString("base64url");
+  try {
+    await getStore().saveOrder(startId, {
+      name: d.name,
+      contact: d.contact,
+      service: serviceLabel[d.service],
+      budget: budgetLabel[d.budget],
+      message: d.message,
+    });
+  } catch (err) {
+    console.error("[order] could not save the order for mini", err);
+    return { status: "success", id: Date.now() };
+  }
+  return { status: "success", id: Date.now(), startId };
 }
