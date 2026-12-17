@@ -51,13 +51,13 @@ export function escapeHtml(s: string) {
 
 /**
  * Calls a Bot API method (sendMessage, copyMessage, ...) and returns its `result`, or null on any failure.
- * Used by mini, the customer assistant, which talks to many chats; sendTelegramMessage below is the
- * owner-only shortcut the order form uses.
+ * Used by mini, the customer assistant, which can have its own bot token (MINI_TELEGRAM_BOT_TOKEN) or share
+ * TELEGRAM_BOT_TOKEN with the order form below.
  */
 export async function callTelegram<T = unknown>(method: string, payload: Record<string, unknown>): Promise<T | null> {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const token = process.env.MINI_TELEGRAM_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN;
   if (!token) {
-    console.error(`[telegram] TELEGRAM_BOT_TOKEN is missing (${method})`);
+    console.error(`[telegram] MINI_TELEGRAM_BOT_TOKEN/TELEGRAM_BOT_TOKEN is missing (${method})`);
     return null;
   }
   try {

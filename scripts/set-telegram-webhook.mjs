@@ -4,7 +4,7 @@
 //   node scripts/set-telegram-webhook.mjs set    send every message the bot receives to the site's /api/telegram
 //   node scripts/set-telegram-webhook.mjs off    disconnect mini (the order form keeps working)
 //
-// Reads TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET, TELEGRAM_PROXY and NEXT_PUBLIC_SITE_URL from .env.local.
+// Reads MINI_TELEGRAM_BOT_TOKEN (or TELEGRAM_BOT_TOKEN), TELEGRAM_WEBHOOK_SECRET, TELEGRAM_PROXY and NEXT_PUBLIC_SITE_URL from .env.local.
 import { readFileSync } from "node:fs";
 import { ProxyAgent, fetch } from "undici";
 
@@ -16,8 +16,8 @@ try {
   }
 } catch {}
 
-const token = env.TELEGRAM_BOT_TOKEN;
-if (!token) throw new Error("TELEGRAM_BOT_TOKEN is missing");
+const token = env.MINI_TELEGRAM_BOT_TOKEN || env.TELEGRAM_BOT_TOKEN;
+if (!token) throw new Error("MINI_TELEGRAM_BOT_TOKEN or TELEGRAM_BOT_TOKEN is missing");
 const site = (env.NEXT_PUBLIC_SITE_URL || "https://mona-rezaei.vercel.app").replace(/\/$/, "");
 const dispatcher = env.TELEGRAM_PROXY ? new ProxyAgent(env.TELEGRAM_PROXY) : undefined;
 

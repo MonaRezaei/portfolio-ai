@@ -1,11 +1,11 @@
 import { timingSafeEqual } from "node:crypto";
 import { after } from "next/server";
-import { claudeBrain } from "@/lib/mini/brain";
+import { geminiBrain } from "@/lib/mini/brain";
 import { telegramBot } from "@/lib/mini/bot";
 import { handleUpdate, type TgUpdate } from "@/lib/mini/handle-update";
 import { getStore } from "@/lib/mini/store";
 
-// Room for one Claude reply plus a hand-off summary.
+// Room for one Gemini reply plus a hand-off summary.
 export const maxDuration = 60;
 
 function sameSecret(a: string, b: string) {
@@ -17,7 +17,7 @@ function sameSecret(a: string, b: string) {
 /**
  * Telegram's webhook for mini. Telegram sends every message the bot receives here, with the secret set by
  * scripts/set-telegram-webhook.mjs in a header. The update is handled after the response, so Telegram gets
- * its 200 right away and doesn't retry while Claude is thinking.
+ * its 200 right away and doesn't retry while Gemini is thinking.
  */
 export async function POST(request: Request) {
   const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
 
   after(async () => {
     try {
-      await handleUpdate(update, { store: getStore(), brain: claudeBrain, bot: telegramBot, ownerChatId });
+      await handleUpdate(update, { store: getStore(), brain: geminiBrain, bot: telegramBot, ownerChatId });
     } catch (err) {
       console.error("[mini] update failed", err);
     }

@@ -1,13 +1,12 @@
-import Anthropic from "@anthropic-ai/sdk";
-import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
+import { GoogleGenAI, ThinkingLevel, Type, type Content, type Schema } from "@google/genai";
 import { ProxyAgent, fetch as undiciFetch } from "undici";
 import { z } from "zod";
 import { MINI_SYSTEM } from "./prompt";
 import type { Conversation, Handoff, MiniTurn } from "./types";
 
-// Two brains, as planned: a cheap, quick one talks to customers; a careful one writes Mona's hand-off notes.
-const CUSTOMER_MODEL = "claude-haiku-5-5";
-const OWNER_MODEL = "claude-opus-5-5";
+// Free-tier Gemini model by default; override with GEMINI_MODEL / GEMINI_SUMMARY_MODEL if needed.
+const CUSTOMER_MODEL = process.env.GEMINI_MODEL || "gemini-4-hydrogen";
+const OWNER_MODEL = process.env.GEMINI_SUMMARY_MODEL || CUSTOMER_MODEL;
 
 const TurnSchema = z.object({
   reply: z.string(),
@@ -16,41 +15,76 @@ const TurnSchema = z.object({
   need: z.string().nullable(),
 });
 
+const TURN_RESPONSE_SCHEMA: Schema = {
+  type: Type.OBJECT,
+  properties: {
+    reply: { type: Type.STRING },
+    handoff: { type: Type.STRING, enum: ["none", "price", "expert", "human", "unsure"] },
+    customer_name: { type: Type.STRING, nullable: true },
+    need: { type: Type.STRING, nullable: true },
+  },
+  required: ["reply", "handoff", "customer_name", "need"],
+};
+
 /**
- * The Claude client (reads ANTHROPIC_API_KEY). If a local HTTP proxy is set (ANTHROPIC_PROXY, or the
+ * The Gemini client (reads GEMINI_API_KEY). If a local HTTP proxy is set (GEMINI_PROXY, or the
  * TELEGRAM_PROXY used for the bot), requests go through it; otherwise, as on Vercel, they go out directly.
  */
 function makeClient() {
-  const proxy = process.env.ANTHROPIC_PROXY || process.env.TELEGRAM_PROXY;
-  if (!proxy) return new Anthropic();
-  const dispatcher = new ProxyAgent(proxy);
-  const viaProxy = (url: string | URL | Request, init?: RequestInit) =>
-    undiciFetch(url as string, { ...(init as object), dispatcher });
-  return new Anthropic({ fetch: viaProxy as unknown as typeof fetch });
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) throw new Error("GEMINI_API_KEY is missing");
+  const proxy = process.env.GEMINI_PROXY || process.env.TELEGRAM_PROXY;
+  if (!proxy) return new GoogleGenAI({ apiKey });
+
+  const viaProxy = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+    const dispatcher = new ProxyAgent(proxy);
+    try {
+      const res = await undiciFetch(input as string, { ...(init as object), dispatcher });
+      const buf = await res.arrayBuffer();
+      return new Response(buf, {
+        status: res.status,
+        statusText: res.statusText,
+        headers: res.headers as unknown as HeadersInit,
+      });
+    } finally {
+      dispatcher.close().catch(() => {});
+    }
+  };
+  return new GoogleGenAI({ apiKey, httpOptions: { fetch: viaProxy } });
 }
 
-let client: Anthropic | null = null;
-export const anthropic = () => (client ??= makeClient());
+let client: GoogleGenAI | null = null;
+export const genai = () => (client ??= makeClient());
 
 export interface Brain {
   reply(conv: Conversation, message: string): Promise<MiniTurn>;
   summarize(conv: Conversation, reason: Handoff): Promise<string>;
 }
 
-/** The conversation so far plus the new message, as Messages API turns. */
-function toMessages(conv: Conversation, message: string): Anthropic.MessageParam[] {
-  const turns: Anthropic.MessageParam[] = conv.lines.map((l) =>
-    l.from === "customer"
-      ? { role: "user", content: l.text }
-      : { role: "assistant", content: l.from === "mona" ? `(Mona) ${l.text}` : l.text },
-  );
-  turns.push({ role: "user", content: message });
-  // The API wants the first turn to be the customer's; drop any leading assistant lines left after trimming.
-  while (turns.length && turns[0].role !== "user") turns.shift();
-  return turns;
+/** The conversation so far plus the new message, as Gemini API contents. */
+function toContents(conv: Conversation, message: string): Content[] {
+  const raw: { role: "user" | "model"; text: string }[] = conv.lines.map((l) => ({
+    role: l.from === "customer" ? "user" : "model",
+    text: l.from === "mona" ? `(Mona) ${l.text}` : l.text,
+  }));
+  raw.push({ role: "user", text: message });
+  // The API wants the first turn to be the customer's; drop any leading model lines left after trimming.
+  while (raw.length && raw[0].role !== "user") raw.shift();
+
+  // Merge consecutive turns of the same role so user/model always alternate cleanly.
+  const contents: Content[] = [];
+  for (const item of raw) {
+    const prev = contents[contents.length - 1];
+    if (prev && prev.role === item.role) {
+      prev.parts = [...(prev.parts ?? []), { text: item.text }];
+    } else {
+      contents.push({ role: item.role, parts: [{ text: item.text }] });
+    }
+  }
+  return contents;
 }
 
-/** What mini already knows about this customer, for the system prompt. */
+/** What mini already knows about this customer, for the system instruction. */
 function knownFacts(conv: Conversation): string {
   const facts: string[] = [];
   if (conv.name) facts.push(`Customer's name: ${conv.name}`);
@@ -64,53 +98,48 @@ function knownFacts(conv: Conversation): string {
   return facts.length ? `# What you already know about this customer\n${facts.join("\n")}` : "";
 }
 
-export const claudeBrain: Brain = {
+export const geminiBrain: Brain = {
   async reply(conv, message) {
     const facts = knownFacts(conv);
-    const response = await anthropic().messages.parse({
+    const systemInstruction = facts ? `${MINI_SYSTEM}\n\n${facts}` : MINI_SYSTEM;
+    const response = await genai().models.generateContent({
       model: CUSTOMER_MODEL,
-      max_tokens: 4000,
-      // Chat replies don't need deep thinking; low effort keeps them quick and cheap.
-      output_config: { effort: "low", format: zodOutputFormat(TurnSchema) },
-      system: facts ? [{ type: "text", text: MINI_SYSTEM }, { type: "text", text: facts }] : MINI_SYSTEM,
-      messages: toMessages(conv, message),
+      contents: toContents(conv, message),
+      config: {
+        systemInstruction,
+        maxOutputTokens: 2048,
+        // Chat replies don't need deep thinking; low thinking keeps them quick and within free-tier limits.
+        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        responseMimeType: "application/json",
+        responseSchema: TURN_RESPONSE_SCHEMA,
+      },
     });
-    // A declined or cut-off reply goes to Mona rather than leaving the customer without an answer.
-    if (response.stop_reason === "refusal" || !response.parsed_output) {
-      throw new Error(`mini had no usable reply (stop_reason: ${response.stop_reason})`);
+    const raw = response.text?.trim();
+    if (!raw) {
+      throw new Error(`mini had no usable reply (finishReason: ${response.candidates?.[0]?.finishReason})`);
     }
-    return response.parsed_output;
+    return TurnSchema.parse(JSON.parse(raw));
   },
 
   async summarize(conv, reason) {
     const transcript = conv.lines
       .map((l) => `${l.from === "customer" ? "مشتری" : l.from === "mona" ? "مونا" : "mini"}: ${l.text}`)
       .join("\n");
-    const response = await anthropic().beta.messages.create({
+    const response = await genai().models.generateContent({
       model: OWNER_MODEL,
-      max_tokens: 8000,
-      output_config: { effort: "medium" },
-      // If the model declines, the API retries on a fallback model in the same call.
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      system:
-        "You write short hand-off notes in Persian for Mona, a freelance web, bot and app developer. Her assistant mini " +
-        "has passed a customer conversation to her. In at most five short plain-text lines (no markdown): who the " +
-        "customer is, what they want to build, exactly what they asked that needs Mona, and a suggested next step. " +
-        "Use only what is in the conversation.",
-      messages: [
-        {
-          role: "user",
-          content: `Reason for hand-off: ${reason}\n${knownFacts(conv)}\n\nConversation:\n${transcript}`,
-        },
-      ],
+      contents: `Reason for hand-off: ${reason}\n${knownFacts(conv)}\n\nConversation:\n${transcript}`,
+      config: {
+        systemInstruction:
+          "You write short hand-off notes in Persian for Mona, a freelance web, bot and app developer. Her assistant mini " +
+          "has passed a customer conversation to her. In at most five short plain-text lines (no markdown): who the " +
+          "customer is, what they want to build, exactly what they asked that needs Mona, and a suggested next step. " +
+          "Use only what is in the conversation.",
+        maxOutputTokens: 2048,
+        thinkingConfig: { thinkingLevel: ThinkingLevel.MEDIUM },
+      },
     });
-    const text = response.content
-      .filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === "text")
-      .map((b) => b.text)
-      .join("\n")
-      .trim();
-    if (response.stop_reason === "refusal" || !text) throw new Error("no summary");
+    const text = response.text?.trim();
+    if (!text) throw new Error("no summary");
     return text;
   },
 };

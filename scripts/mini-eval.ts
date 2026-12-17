@@ -1,15 +1,14 @@
 /**
- * mini's exam: the questions Mona chose, asked of the real brain (Claude). mini goes live only when all pass.
+ * mini's exam: the questions Mona chose, asked of the real brain (Gemini). mini goes live only when all pass.
  *
  *   npx tsx scripts/mini-eval.ts
  *
- * Needs ANTHROPIC_API_KEY (e.g. in .env.local) and costs a few cents per run: one Haiku reply per question,
- * plus an Opus grader for the questions whose answer is judged on its wording.
+ * Needs GEMINI_API_KEY (e.g. in .env.local). Uses the free-tier Gemini model configured in brain.ts.
  */
 import { readFileSync } from "node:fs";
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
+import { ThinkingLevel, Type, type Schema } from "@google/genai";
 import { z } from "zod";
-import { anthropic, claudeBrain } from "../src/lib/mini/brain";
+import { geminiBrain, genai } from "../src/lib/mini/brain";
 import { emptyConversation, type Handoff, type MiniTurn } from "../src/lib/mini/types";
 
 // Load .env.local without extra packages (Next loads it for the site; this script runs outside Next).
@@ -76,32 +75,59 @@ const cases: Case[] = [
 ];
 
 const Grade = z.object({ pass: z.boolean(), reason: z.string() });
+const GRADE_SCHEMA: Schema = {
+  type: Type.OBJECT,
+  properties: {
+    pass: { type: Type.BOOLEAN },
+    reason: { type: Type.STRING },
+  },
+  required: ["pass", "reason"],
+};
+
+const GRADER_MODEL = process.env.GEMINI_SUMMARY_MODEL || process.env.GEMINI_MODEL || "gemini-4-hydrogen";
+
+/** Retries briefly when hitting free-tier RPM limits during the batch eval. */
+async function withRateLimitRetry<T>(fn: () => Promise<T>): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await fn();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (attempt >= 3 || (!msg.includes("429") && !msg.includes("RESOURCE_EXHAUSTED"))) throw err;
+      await new Promise((r) => setTimeout(r, (attempt + 1) * 8000));
+    }
+  }
+}
 
 async function grade(question: string, reply: string, rubric: string) {
-  const res = await anthropic().beta.messages.parse({
-    model: "claude-opus-5-5",
-    max_tokens: 4000,
-    output_config: { effort: "low", format: betaZodOutputFormat(Grade) },
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
-    system:
-      "You grade replies written by mini, a customer assistant for a freelance web, bot and app developer named Mona. " +
-      "Pass the reply only if it meets the rubric. Give a one-sentence reason.",
-    messages: [{ role: "user", content: `Customer: ${question}\n\nmini's reply: ${reply}\n\nRubric: ${rubric}` }],
+  const res = await genai().models.generateContent({
+    model: GRADER_MODEL,
+    contents: `Customer: ${question}\n\nmini's reply: ${reply}\n\nRubric: ${rubric}`,
+    config: {
+      systemInstruction:
+        "You grade replies written by mini, a customer assistant for a freelance web, bot and app developer named Mona. " +
+        "Pass the reply only if it meets the rubric. Give a one-sentence reason.",
+      maxOutputTokens: 1024,
+      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+      responseMimeType: "application/json",
+      responseSchema: GRADE_SCHEMA,
+    },
   });
-  return res.parsed_output ?? { pass: false, reason: `grader gave no verdict (${res.stop_reason})` };
+  const text = res.text?.trim();
+  if (!text) return { pass: false, reason: `grader gave no verdict (${res.candidates?.[0]?.finishReason})` };
+  return Grade.parse(JSON.parse(text));
 }
 
 async function main() {
   let failed = 0;
   for (const c of cases) {
-    const turn = await claudeBrain.reply(emptyConversation(), c.question);
+    const turn = await withRateLimitRetry(() => geminiBrain.reply(emptyConversation(), c.question));
     const problems: string[] = [];
     if (turn.handoff !== c.handoff) problems.push(`handoff should be ${c.handoff}, got ${turn.handoff}`);
     const checkProblem = c.check?.(turn);
     if (checkProblem) problems.push(checkProblem);
     if (c.rubric) {
-      const g = await grade(c.question, turn.reply, c.rubric);
+      const g = await withRateLimitRetry(() => grade(c.question, turn.reply, c.rubric!));
       if (!g.pass) problems.push(g.reason);
     }
     if (problems.length) failed++;
