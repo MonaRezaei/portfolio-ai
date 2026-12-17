@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { site } from "@/lib/site";
+import { site, telegramConsultUrl } from "@/lib/site";
 import { MailIcon, TelegramIcon, WhatsAppIcon } from "../icons";
 import { OrderForm } from "../order-form";
 
@@ -7,7 +7,7 @@ export function Order() {
   const t = useTranslations();
 
   const direct = [
-    site.telegram && { href: `https://t.me/${site.telegram}`, label: t("contact.telegram"), Icon: TelegramIcon },
+    telegramConsultUrl && { href: telegramConsultUrl, label: t("contact.telegram"), Icon: TelegramIcon },
     site.whatsapp && { href: `https://wa.me/${site.whatsapp}`, label: t("contact.whatsapp"), Icon: WhatsAppIcon },
     { href: `mailto:${site.email}`, label: t("contact.email"), Icon: MailIcon },
   ].filter(Boolean) as { href: string; label: string; Icon: typeof MailIcon }[];

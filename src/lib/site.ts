@@ -12,3 +12,10 @@ export const site = {
 
 export const services = ["website", "bot", "app", "other"] as const;
 export type Service = (typeof services)[number];
+
+/** Telegram consultation URL: opens mini (the assistant bot) when configured, otherwise Mona's personal Telegram. */
+export const telegramConsultUrl = site.bot
+  ? `https://t.me/${site.bot}?start=consult`
+  : site.telegram
+    ? `https://t.me/${site.telegram}`
+    : "";

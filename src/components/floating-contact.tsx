@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { site } from "@/lib/site";
+import { site, telegramConsultUrl } from "@/lib/site";
 import { ChatIcon, CloseIcon, TelegramIcon, WhatsAppIcon } from "./icons";
 
 export function FloatingContact() {
@@ -12,7 +12,7 @@ export function FloatingContact() {
   const reduce = useReducedMotion();
 
   const links = [
-    site.telegram && { href: `https://t.me/${site.telegram}`, label: t("telegram"), Icon: TelegramIcon, bg: "bg-brand" },
+    telegramConsultUrl && { href: telegramConsultUrl, label: t("telegram"), Icon: TelegramIcon, bg: "bg-brand" },
     site.whatsapp && { href: `https://wa.me/${site.whatsapp}`, label: t("whatsapp"), Icon: WhatsAppIcon, bg: "bg-brand-strong" },
   ].filter(Boolean) as { href: string; label: string; Icon: typeof ChatIcon; bg: string }[];
 

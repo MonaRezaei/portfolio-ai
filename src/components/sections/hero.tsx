@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { site } from "@/lib/site";
+import { telegramConsultUrl } from "@/lib/site";
 import { HeroBackground } from "../hero-background";
 import { ChatDemo } from "../chat-demo";
 import { TelegramIcon } from "../icons";
@@ -7,11 +7,7 @@ import { TelegramIcon } from "../icons";
 export function Hero() {
   const t = useTranslations("hero");
   // Free consultation starts with mini, the assistant bot, when it's set up; otherwise Mona's own Telegram.
-  const consultHref = site.bot
-    ? `https://t.me/${site.bot}?start=consult`
-    : site.telegram
-      ? `https://t.me/${site.telegram}`
-      : "#order";
+  const consultHref = telegramConsultUrl || "#order";
   const consultExternal = consultHref !== "#order";
 
   return (
