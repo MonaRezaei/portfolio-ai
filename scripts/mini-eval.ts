@@ -8,7 +8,13 @@
 import { readFileSync } from "node:fs";
 import { ThinkingLevel, Type, type Schema } from "@google/genai";
 import { z } from "zod";
-import { geminiBrain, genai } from "../src/lib/mini/brain";
+import {
+  geminiBrain,
+  genai,
+  isTransientModelError,
+  modelCandidates,
+  REQUEST_TIMEOUT_MS,
+} from "../src/lib/mini/brain";
 import { emptyConversation, type Handoff, type MiniTurn } from "../src/lib/mini/types";
 
 // Load .env.local without extra packages (Next loads it for the site; this script runs outside Next).
@@ -84,24 +90,22 @@ const GRADE_SCHEMA: Schema = {
   required: ["pass", "reason"],
 };
 
-const GRADER_MODEL = process.env.GEMINI_SUMMARY_MODEL || process.env.GEMINI_MODEL || "gemini-4-hydrogen";
-
-/** Retries briefly when hitting free-tier RPM limits during the batch eval. */
+/** Retries briefly when hitting free-tier RPM limits or transient errors during the batch eval. */
 async function withRateLimitRetry<T>(fn: () => Promise<T>): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     try {
       return await fn();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      if (attempt >= 3 || (!msg.includes("429") && !msg.includes("RESOURCE_EXHAUSTED"))) throw err;
-      await new Promise((r) => setTimeout(r, (attempt + 1) * 8000));
+      if (attempt >= 3 || !isTransientModelError(err)) throw err;
+      await new Promise((r) => setTimeout(r, (attempt + 1) * 5000));
     }
   }
 }
 
 async function grade(question: string, reply: string, rubric: string) {
+  const [model] = modelCandidates("GEMINI_SUMMARY_MODEL");
   const res = await genai().models.generateContent({
-    model: GRADER_MODEL,
+    model,
     contents: `Customer: ${question}\n\nmini's reply: ${reply}\n\nRubric: ${rubric}`,
     config: {
       systemInstruction:
@@ -111,6 +115,7 @@ async function grade(question: string, reply: string, rubric: string) {
       thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
       responseMimeType: "application/json",
       responseSchema: GRADE_SCHEMA,
+      abortSignal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     },
   });
   const text = res.text?.trim();
@@ -119,6 +124,7 @@ async function grade(question: string, reply: string, rubric: string) {
 }
 
 async function main() {
+  console.log(`Testing mini with models: ${modelCandidates().join(" -> ")}`);
   let failed = 0;
   for (const c of cases) {
     const turn = await withRateLimitRetry(() => geminiBrain.reply(emptyConversation(), c.question));

@@ -1,12 +1,27 @@
-import { GoogleGenAI, ThinkingLevel, Type, type Content, type Schema } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel, Type, type Content, type GenerateContentConfig, type Schema } from "@google/genai";
 import { ProxyAgent, fetch as undiciFetch } from "undici";
 import { z } from "zod";
 import { MINI_SYSTEM } from "./prompt";
 import type { Conversation, Handoff, MiniTurn } from "./types";
 
-// Free-tier Gemini model by default; override with GEMINI_MODEL / GEMINI_SUMMARY_MODEL if needed.
-const CUSTOMER_MODEL = process.env.GEMINI_MODEL || "gemini-4-hydrogen";
-const OWNER_MODEL = process.env.GEMINI_SUMMARY_MODEL || CUSTOMER_MODEL;
+// Fast free-tier Gemini model by default; override with GEMINI_MODEL / GEMINI_SUMMARY_MODEL if needed.
+export const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+export const FALLBACK_MODEL = "gemini-4-hydrogen";
+export const REQUEST_TIMEOUT_MS = 20_000;
+
+export function modelCandidates(preferredEnv?: "GEMINI_SUMMARY_MODEL"): string[] {
+  const primary =
+    (preferredEnv ? process.env[preferredEnv] : undefined) || process.env.GEMINI_MODEL || DEFAULT_MODEL;
+  const fallback =
+    process.env.GEMINI_FALLBACK_MODEL || (primary === FALLBACK_MODEL ? DEFAULT_MODEL : FALLBACK_MODEL);
+  return [...new Set([primary, fallback].filter(Boolean))];
+}
+
+/** Whether an API failure is transient/capacity-related and worth trying the fallback model for. */
+export function isTransientModelError(err: unknown): boolean {
+  const msg = err instanceof Error ? `${err.name} ${err.message}` : String(err);
+  return /429|503|504|RESOURCE_EXHAUSTED|UNAVAILABLE|TimeoutError|AbortError|timed out|high demand/i.test(msg);
+}
 
 const TurnSchema = z.object({
   reply: z.string(),
@@ -98,21 +113,41 @@ function knownFacts(conv: Conversation): string {
   return facts.length ? `# What you already know about this customer\n${facts.join("\n")}` : "";
 }
 
+async function generateWithFallback(
+  preferredEnv: "GEMINI_SUMMARY_MODEL" | undefined,
+  contents: Content[] | string,
+  config: GenerateContentConfig,
+) {
+  const models = modelCandidates(preferredEnv);
+  let lastErr: unknown;
+  for (let i = 0; i < models.length; i++) {
+    const model = models[i];
+    try {
+      return await genai().models.generateContent({
+        model,
+        contents,
+        config: { ...config, abortSignal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) },
+      });
+    } catch (err) {
+      lastErr = err;
+      if (i === models.length - 1 || !isTransientModelError(err)) throw err;
+      console.warn(`[mini] ${model} failed (${err instanceof Error ? err.message : err}), trying ${models[i + 1]}`);
+    }
+  }
+  throw lastErr;
+}
+
 export const geminiBrain: Brain = {
   async reply(conv, message) {
     const facts = knownFacts(conv);
     const systemInstruction = facts ? `${MINI_SYSTEM}\n\n${facts}` : MINI_SYSTEM;
-    const response = await genai().models.generateContent({
-      model: CUSTOMER_MODEL,
-      contents: toContents(conv, message),
-      config: {
-        systemInstruction,
-        maxOutputTokens: 2048,
-        // Chat replies don't need deep thinking; low thinking keeps them quick and within free-tier limits.
-        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-        responseMimeType: "application/json",
-        responseSchema: TURN_RESPONSE_SCHEMA,
-      },
+    const response = await generateWithFallback(undefined, toContents(conv, message), {
+      systemInstruction,
+      maxOutputTokens: 2048,
+      // Chat replies don't need deep thinking; low thinking keeps them quick and within free-tier limits.
+      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+      responseMimeType: "application/json",
+      responseSchema: TURN_RESPONSE_SCHEMA,
     });
     const raw = response.text?.trim();
     if (!raw) {
@@ -125,10 +160,10 @@ export const geminiBrain: Brain = {
     const transcript = conv.lines
       .map((l) => `${l.from === "customer" ? "مشتری" : l.from === "mona" ? "مونا" : "mini"}: ${l.text}`)
       .join("\n");
-    const response = await genai().models.generateContent({
-      model: OWNER_MODEL,
-      contents: `Reason for hand-off: ${reason}\n${knownFacts(conv)}\n\nConversation:\n${transcript}`,
-      config: {
+    const response = await generateWithFallback(
+      "GEMINI_SUMMARY_MODEL",
+      `Reason for hand-off: ${reason}\n${knownFacts(conv)}\n\nConversation:\n${transcript}`,
+      {
         systemInstruction:
           "You write short hand-off notes in Persian for Mona, a freelance web, bot and app developer. Her assistant mini " +
           "has passed a customer conversation to her. In at most five short plain-text lines (no markdown): who the " +
@@ -137,7 +172,7 @@ export const geminiBrain: Brain = {
         maxOutputTokens: 2048,
         thinkingConfig: { thinkingLevel: ThinkingLevel.MEDIUM },
       },
-    });
+    );
     const text = response.text?.trim();
     if (!text) throw new Error("no summary");
     return text;
